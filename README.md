@@ -100,6 +100,8 @@ The save adapter preserves the established V7 keys and legacy reads:
 - `bcr-meta-v7`
 - `bcr-best-v4` with V3/V2/legacy fallback
 - `bcr-mute-v1`
+- `bcr-music-v1`
+- `bcr-tutorial-v1` and `bcr-trait-v1` (independent preferences)
 - `bcr-den-v5` with V4/V3 fallback
 
 Prompt 2 does not change save keys or saved progression schemas.
@@ -120,6 +122,7 @@ See [docs/V6-V7-COMPATIBILITY.md](docs/V6-V7-COMPATIBILITY.md) for intentional V
 - Web Audio retains the existing SFX call contract, adds a restrained procedural forest motif, independent Music and Sound toggles, voice limiting, a compressor, and safe suspend/visibility cleanup. Music is off while paused or hidden and resumes only when a hunt resumes.
 - Static grass, terrain patches and trees are indexed into 512-unit spatial cells. Rendering queries nearby cells rather than scanning all 5,120+ static objects each frame; the same grass index accelerates stealth checks. Zone texture coordinates are precomputed. Canvas backing resolution is capped by an 8-megapixel budget on high-DPI displays.
 - Particle and floating-text pools have hard caps. Browser visibility changes pause the hunt, clear held input, and reset the frame clock. Reduced-motion behavior and keyboard-first menus remain available.
+- Audit follow-up: toast notifications are anchored above the bottom control strip rather than over the first-hunt field notes; the browser suite checks that both toast slots remain clear of the HUD.
 - The game remains desktop-first; no phone/touch control layer was added. The coarse-pointer notice continues to explain the keyboard-and-mouse requirement.
 
 ## Prompt 4 — Mama’s Field Notes

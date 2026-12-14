@@ -42,19 +42,19 @@ V6 has a `?test` harness with 82 assertions. V7 contains no equivalent harness. 
 
 V7's JavaScript populates and toggles `#toastSecondary`, but the stylesheet sets that element to `display:none`. The secondary queue therefore cannot be seen even when populated.
 
-**Disposition:** remains recorded for the UI/visual milestone. Prompt 2 does not redesign the notification hierarchy.
+**Disposition:** fixed in the visual milestone. The secondary toast is visible, but the first-hunt HUD layout still needs to keep both toast slots clear of the field-guide panel.
 
 ### 4. Parking-lot loop is not drawn on the park map
 
 Traffic uses a separate `lotLoop`, but `renderParkMap()` draws the curved trails and main `roadLoop`, then paints the parking-lot area without drawing the lot's route. The traffic can move through a route that the map does not clearly depict.
 
-**Disposition:** remains recorded for the map/visual milestone. Prompt 2 preserves both traffic loops but does not redesign the park map.
+**Disposition:** fixed in the visual milestone. The park map now draws the parking-lot route and includes a matching legend.
 
 ### 5. Kill-feed DOM is rebuilt from HUD refresh
 
 `updateHUD()` calls `renderFeed()`, and `update()` calls `updateHUD()` during active play. `renderFeed()` clears and rebuilds the feed DOM each refresh even when the feed contents have not changed.
 
-**Disposition:** remains recorded for the UI/performance milestone. Prompt 2 does not alter kill-feed rendering.
+**Disposition:** fixed in the visual/performance milestone. Feed rows are keyed and only reordered or removed when the event list changes.
 
 ## Prompt 1 migration notes
 
@@ -70,7 +70,8 @@ Traffic uses a separate `lotLoop`, but `renderParkMap()` draws the curved trails
 
 - `npm ci`: passed (zero external dependencies).
 - Prompt 1 baseline: 19 unit tests; 8 source modules.
-- Prompt 2: 53/53 unit tests passed; 12 source modules bundled into one standalone HTML file.
-- `npm run test:browser`: V6 82/82 baseline assertions passed; V7 production-browser checks passed for Biscuit theft/claims, Clover protection/pinning, Pack Assist, five guard profiles, human fleeing/group panic, vehicle attribution, projectiles, stealth ambush, Scavenger Aura, non-interrupting rare encounters and a complete hunt/return path.
+- Prompt 2 baseline: 53/53 unit tests passed; later milestones expanded coverage.
+- V9 release: 69/69 unit tests passed; the standalone build bundled 14 modules. V6's 82/82 regression assertions and the V9 production-browser suite passed for audio controls, spatial culling, Mama/cub rendering, skills, map, den, notifications, and return-to-den.
+- Direct desktop playtesting also confirmed the first-hunt travel and combat loop, meals, littermate AI, guard windups, traffic collisions, quota rewards, permanent den purchases, next-wave transition, death and restart. The first-hunt toast overlap was found during this audit and fixed in the follow-up audit patch.
 
 The browser harness uses a fresh `about:blank` page and injects the standalone HTML through DevTools. The local environment's browser policy blocks ordinary localhost/file navigations, so this verifies execution of the actual production bytes but does not simulate a normal address-bar navigation or a true same-origin browser reload. Save migration and persistence behavior are independently covered with a deterministic storage mock in the unit suite.

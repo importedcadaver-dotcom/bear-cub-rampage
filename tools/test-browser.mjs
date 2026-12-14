@@ -186,6 +186,16 @@ try {
   assert.equal(started.nearMama, true);
   const guide = await evaluate(v7Session.send, `({visible: !document.getElementById('fieldGuide').classList.contains('hidden'), hint:document.getElementById('fieldHint').textContent})`);
   assert.equal(guide.visible,true);assert.match(guide.hint,/Hold W/);
+  const toastLayout = await evaluate(v7Session.send, `(() => {
+    const primary=document.getElementById('toast'),secondary=document.getElementById('toastSecondary');
+    primary.textContent='Test notice';secondary.textContent='Queued notice';primary.classList.add('show');secondary.classList.add('show');
+    const rect=element=>{const r=element.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}};
+    const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+    const a=rect(primary),b=rect(secondary),guide=rect(document.getElementById('fieldGuide')),hud=rect(document.querySelector('.center')),controls=rect(document.querySelector('.bottom'));
+    return {primaryAboveControls:a.bottom<=controls.top,secondaryAbovePrimary:b.bottom<=a.top,primaryClearOfGuide:!overlaps(a,guide),secondaryClearOfGuide:!overlaps(b,guide),primaryBelowHud:a.top>=hud.bottom,secondaryBelowHud:b.top>=hud.bottom};
+  })()`);
+  for(const [name,value] of Object.entries(toastLayout))assert.equal(value,true,`Toast layout must not cover gameplay UI: ${name}`);
+  await evaluate(v7Session.send, `document.getElementById('toast').classList.remove('show');document.getElementById('toastSecondary').classList.remove('show')`);
 
   const audioUX = await evaluate(v7Session.send, `(() => {
     const sound=document.getElementById('mute'), music=document.getElementById('musicToggle');

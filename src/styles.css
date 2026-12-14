@@ -233,8 +233,8 @@ button:focus-visible, [role=button]:focus-visible { outline: 3px solid var(--rus
   transition: opacity .16s ease, visibility .16s ease, transform .16s ease;
 }
 .toast.show { opacity: 1; visibility: visible; }
-.toast-primary { top: 164px; }
-.toast-secondary { top: 213px; padding: 6px 12px; color: var(--paper-dark); background: rgba(27,48,40,.84); border-left-color: var(--rust); font-size: 10px; }
+.toast-primary { top: auto; bottom: 94px; }
+.toast-secondary { top: auto; bottom: 143px; padding: 6px 12px; color: var(--paper-dark); background: rgba(27,48,40,.84); border-left-color: var(--rust); font-size: 10px; }
 #rareBanner { position: fixed; z-index: 8; top: 20%; left: 50%; padding: 7px 17px; transform: translateX(-50%); color: var(--paper-light); background: var(--rust-deep); border: 1px solid rgba(247,237,207,.5); box-shadow: var(--shadow); font: 900 12px var(--display-font); letter-spacing: 1.2px; opacity: 0; pointer-events: none; }
 
 #desktopNotice { display: none; }
@@ -246,8 +246,6 @@ button:focus-visible, [role=button]:focus-visible { outline: 3px solid var(--rus
   .bottom { bottom: 5px; max-width: calc(100vw - 250px); gap: 3px 7px; padding: 6px 8px; font-size: 9px; }
   kbd { font-size: 8px; }
   #mute { right: 9px; bottom: 6px; }
-  .toast-primary { top: 145px; }
-  .toast-secondary { top: 192px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
