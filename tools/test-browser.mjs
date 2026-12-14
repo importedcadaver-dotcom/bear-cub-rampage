@@ -523,7 +523,7 @@ try {
 
   assert.deepEqual(v7Session.exceptions, []);
   v7Session.socket.close();
-  console.log('V9 production browser checks passed: V6 reference, hunt loop, audio controls, spatial culling, Mama/cub rendering, skill tree, map, den, notifications, and return-to-den.');
+  console.log('V10 production browser checks passed: V6 reference, hunt loop, audio controls, spatial culling, Mama/cub rendering, skill tree, map, den, notifications, field journal, and ten-wave return loop.');
 } finally {
   if (child.pid) {
     try {

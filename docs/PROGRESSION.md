@@ -26,4 +26,4 @@ Conservative model: Bramble receives roughly one third of litter defeats, eats t
 
 This is one explicit route, not a promise: spending on the Fern bed, traits or optional purchases delays permits; first-place and rare rewards accelerate them. The scripted browser test also completes ten consecutive quota/den/next-wave transitions by direct Bramble attacks. A separate controlled recovery check applies one 8-damage hit and one meal per simulated wave and confirms no death. It does **not** simulate full enemy pursuit, multiple guard archetypes, traffic, or human player movement; broad survival balance still requires varied manual playtesting.
 
-- Automated coverage after Prompt 10: the previous 69 unit tests plus 13 journal/dialogue/progression tests; the preserved V6 reference remains 82/82. Production browser checks include the journal UI/hotkey and ten-wave scripted return loop.
+- Automated coverage after Prompt 10: 86 unit tests pass (the previous 69 plus 13 journal/dialogue/progression tests and four expanded audio tests). The preserved V6 reference remains 82/82. Production browser checks include the journal UI/hotkey and ten-wave scripted return loop.
