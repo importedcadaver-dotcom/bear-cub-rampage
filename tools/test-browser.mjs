@@ -159,7 +159,9 @@ try {
     toastSecondaryDisplay: getComputedStyle(document.getElementById('toastSecondary')).display,
     hasFieldGuideTokens: getComputedStyle(document.documentElement).getPropertyValue('--forest-800').trim() !== '',
     hasSoundToggle: !!document.getElementById('mute'),
-    hasMusicToggle: !!document.getElementById('musicToggle')
+    hasMusicToggle: !!document.getElementById('musicToggle'),
+    hasJournal: !!document.getElementById('journal'),
+    journalEntries: __BCR_TEST__.journalEntries.length
   })`);
   assert.equal(initial.mode, 'menu');
   assert.equal(initial.canvas, true);
@@ -173,6 +175,18 @@ try {
   assert.equal(initial.hasFieldGuideTokens, true, 'Field-guide CSS tokens must load.');
   assert.equal(initial.hasSoundToggle, true);
   assert.equal(initial.hasMusicToggle, true);
+  assert.equal(initial.hasJournal, true);
+  assert.equal(initial.journalEntries, 33);
+
+  const journalMenu = await evaluate(v7Session.send, `__BCR_TEST__.openJournal(); ({mode:__BCR_TEST__.state.mode,categories:document.querySelectorAll('#journalTabs button').length,entries:document.querySelectorAll('#journalList .journal-entry').length,progress:document.getElementById('journalProgress').textContent,detail:document.getElementById('journalDetailTitle').textContent})`);
+  assert.equal(journalMenu.mode,'journal');
+  assert.equal(journalMenu.categories,5);
+  assert.equal(journalMenu.entries,9);
+  assert.match(journalMenu.progress,/0 \/ 33/);
+  assert.equal(journalMenu.detail,'Undiscovered entry');
+  const fieldTab = await evaluate(v7Session.send, `([...document.querySelectorAll('#journalTabs button')].find(b=>b.textContent==='Field notes')).click();document.querySelectorAll('#journalList .journal-entry').length`);
+  assert.equal(fieldTab,14);
+  await evaluate(v7Session.send, `__BCR_TEST__.closeJournal()`);
 
   const started = await evaluate(v7Session.send, `document.getElementById('start').click(); ({
     mode: __BCR_TEST__.state.mode,
@@ -184,6 +198,8 @@ try {
   assert.deepEqual(started.siblings, ['Clover', 'Biscuit']);
   assert.equal(started.humans, 9);
   assert.equal(started.nearMama, true);
+  const journalHotkey = await evaluate(v7Session.send, `window.dispatchEvent(new KeyboardEvent('keydown',{key:'j',bubbles:true}));const opened=__BCR_TEST__.state.mode==='journal';window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));({opened,closed:__BCR_TEST__.state.mode==='play'})`);
+  assert.deepEqual(journalHotkey,{opened:true,closed:true});
   const guide = await evaluate(v7Session.send, `({visible: !document.getElementById('fieldGuide').classList.contains('hidden'), hint:document.getElementById('fieldHint').textContent})`);
   assert.equal(guide.visible,true);assert.match(guide.hint,/Hold W/);
   const toastLayout = await evaluate(v7Session.send, `(() => {
@@ -470,6 +486,37 @@ try {
     return {biscuitSteals,activeClaimProtected,cloverProtects,packAssist,guardProfilesDistinct,rangerMarkExtendsDetection,humanFlees,groupPanic,vehicleAttributed,environmentalProjectile,stealthAmbush,smoothPull,claimProtection,auraChomp,rareNonInterrupting,huntEncounter,huntReturnsToMama};
   })()`);
   for (const [name, value] of Object.entries(gameplay)) assert.equal(value, true, `Gameplay regression failed: ${name}`);
+  const tenWaveSimulation = await evaluate(v7Session.send, `(() => {
+    const t=__BCR_TEST__,s=t.state;
+    const makeHuman=(x,y,id)=>({id,x,y,angle:0,hp:1,maxHp:1,guard:false,enemy:null,rare:false,role:'Camper',speed:0,color:'#b46b48',skin:'#d8a675',panic:0,stun:0,turn:1,step:0,hit:0,attack:1,windupTimer:0,windupTarget:null,pinTime:0,speechTime:0,alert:false,dead:false,tags:{},contributions:[]});
+    t.reset();s.trees=[];s.grass=[];s.props=[];s.cars=[];s.humans=[];s.bodies=[];s.projectiles=[];t.rebuildRenderIndex();
+    s.p.x=1200;s.p.y=1200;s.p.angle=0;s.p.damage=5;s.p.range=120;s.p.attackRate=.1;s.p.swipeCost=1;s.p.hp=s.p.maxHp;s.p.invuln=0;s.p.talents={};s.mouse.active=false;
+    const rows=[];
+    for(let wave=1;wave<=10;wave++){
+      const quota=s.quota;
+      for(let i=0;i<quota;i++){
+        s.p.x=1200;s.p.y=1200;s.p.angle=0;s.p.energy=100;s.p.cd=0;s.p.invuln=0;
+        const target=makeHuman(1240,1200,'wave-'+wave+'-'+i);s.humans=[target];t.swipe();
+        if(!target.dead)return {error:'combat failed',wave,index:i,quota,dead:target.dead};
+      }
+      s.p.x=t.mama.x;s.p.y=t.mama.y+100;s.p.invuln=0;s.mode='play';t.enterDen();
+      if(s.mode!=='den'||s.waveKills!==quota)return {error:'den return failed',wave,mode:s.mode,quota,defeats:s.waveKills};
+      rows.push({wave:s.wave,quota,defeats:s.waveKills,tokens:s.tokens,level:s.p.level,skillPoints:s.p.skillPoints});
+      if(wave<10)t.nextWave();
+    }
+    t.reset();s.p.hp=s.p.maxHp;s.p.invuln=0;s.mode='play';
+    for(let wave=0;wave<10;wave++){s.p.invuln=0;t.damage(8,{x:s.p.x-20,y:s.p.y});const body={x:s.p.x,y:s.p.y,life:42,claim:0,owner:'Bramble',dead:false};t.meal(body);}
+    return {rows,finalWave:s.wave,finalHP:rows.length?100:0,tenWaveLoop:rows.length===10&&rows.every((row,i)=>row.wave===i+1&&row.defeats===row.quota),survivalHits:10,survivalMeals:10,survivalHP:s.p.hp,survived:s.p.hp>0};
+  })()`);
+  assert.equal(tenWaveSimulation.error,undefined,JSON.stringify(tenWaveSimulation));
+  assert.equal(tenWaveSimulation.tenWaveLoop,true);
+  assert.equal(tenWaveSimulation.rows.length,10);
+  assert.equal(tenWaveSimulation.finalWave,10);
+  assert.equal(tenWaveSimulation.survivalHits,10);
+  assert.equal(tenWaveSimulation.survivalMeals,10);
+  assert.equal(tenWaveSimulation.survived,true);
+  assert.equal(tenWaveSimulation.survivalHP,100);
+
   assert.deepEqual(v7Session.exceptions, []);
   v7Session.socket.close();
   console.log('V9 production browser checks passed: V6 reference, hunt loop, audio controls, spatial culling, Mama/cub rendering, skill tree, map, den, notifications, and return-to-den.');

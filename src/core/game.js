@@ -737,7 +737,7 @@ if (testMode) {
     setMode, draw, quotaFor, standings, canEat, claimFraction, swipe, eat, meal, roar, hitHuman, staggerSibling, vehicleContact, guardProfiles,
     damage, killPlayer, finishDeath, defeat, gainXP, hasLOS, detected, hiddenInGrass,
     keepOut, loreVisit, beginReturn, nextWave, inCone, resolve, updateHUD, renderDen,
-    roles, zones, skillBranches, tasks, denItems, mama, journalStore, openJournal, closeJournal, renderJournal, discoverJournal, readProp, loreVisit, spawnHuman, gainXP, xpNeed
+    roles, zones, skillBranches, tasks, denItems, mama, journalStore, journalEntries:JOURNAL_ENTRIES, openJournal, closeJournal, renderJournal, discoverJournal, readProp, loreVisit, spawnHuman, gainXP, xpNeed
   });
 }
 
