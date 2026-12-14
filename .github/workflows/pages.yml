@@ -2,7 +2,7 @@ name: Deploy Bear Cub Rampage
 
 on:
   push:
-    branches: [main, modular-v7]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -15,9 +15,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  gameplay:
-    name: gameplay
+  deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment:
+      # A clean environment avoids inheriting stale branch restrictions from the pre-main setup.
+      name: github-pages-main
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,25 +29,20 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
       - name: Install
         run: npm ci
       - name: Unit tests
         run: npm test
+      - name: Production browser tests
+        run: npm run test:browser
       - name: Build standalone game
         run: npm run build
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: dist
-
-  deploy:
-    if: github.ref == 'refs/heads/main'
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: gameplay
-    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

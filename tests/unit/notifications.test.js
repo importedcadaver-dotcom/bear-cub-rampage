@@ -73,3 +73,15 @@ test('clearToasts empties primary and secondary notifications', () => {
   assert.equal(n.elements.toast.textContent, '');
   assert.equal(n.elements.toastSecondary.textContent, '');
 });
+
+test('notification queue stays bounded and preserves the highest-priority pending messages', () => {
+  const n = makeNotifications();
+  n.toast('Current notice', 1);
+  for (let priority = 1; priority <= 8; priority++) {
+    n.toast(`Queued notice ${priority}`, priority);
+  }
+  assert.equal(n.state.toastCurrent.s, 'Queued notice 8');
+  assert.equal(n.state.toastQueue.length, 5);
+  assert.deepEqual(n.state.toastQueue.map((item) => item.priority), [7, 6, 5, 4, 3]);
+  assert.equal(n.elements.toastSecondary.textContent, 'Queued notice 7');
+});

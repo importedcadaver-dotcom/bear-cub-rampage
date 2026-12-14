@@ -38,8 +38,8 @@ npm run test:browser
 npm run test:all
 ```
 
-- `npm test` runs 53 Node built-in unit tests covering GameState, persistence, notifications, combat attribution, sibling AI, human AI, guard profiles and traffic.
-- `npm run test:browser` runs the preserved V6 82-assertion regression harness and V7 production-browser tests for the complete gameplay loop and Prompt 2 mechanics.
+- `npm test` runs 54 Node built-in unit tests covering GameState, persistence, notifications, combat attribution, sibling AI, human AI, guard profiles and traffic.
+- `npm run test:browser` runs the preserved V6 82-assertion regression harness and V7 production-browser tests for the complete gameplay loop, Prompt 2 mechanics, visual states, skill-tree keyboard navigation, map routes, notification visibility and stable kill-feed rendering.
 - Set `CHROMIUM_BIN` if the browser executable is not discoverable automatically.
 
 The browser harness injects the actual standalone HTML into a fresh Chromium page through the Chrome DevTools Protocol. This checks the production bytes without relying on a development server or external assets.
@@ -88,7 +88,7 @@ tests/
 
 `src/core/game.js` remains the runtime coordinator. Combat attribution, sibling AI, human steering/guard AI and traffic/collision logic now live in focused modules. Park geometry, visitor roles and configurable guard profiles live in `world/parkData.js`; progression data lives in `systems/progression.js`; localStorage compatibility is centralized in `persistence/saveStore.js`.
 
-See [docs/GAMEPLAY-SYSTEMS.md](docs/GAMEPLAY-SYSTEMS.md) for module contracts and behavior details.
+See [docs/GAMEPLAY-SYSTEMS.md](docs/GAMEPLAY-SYSTEMS.md) for module contracts and behavior details, and [docs/VISUAL-ART-DIRECTION.md](docs/VISUAL-ART-DIRECTION.md) for the Prompt 3 visual system and rendering notes.
 
 ## Save compatibility
 
@@ -109,4 +109,4 @@ See [docs/V6-V7-COMPATIBILITY.md](docs/V6-V7-COMPATIBILITY.md) for intentional V
 
 ## GitHub Pages
 
-`.github/workflows/pages.yml` builds the standalone HTML and deploys `dist/` when `main` is updated. The repository Pages source should be configured to **GitHub Actions**.
+`.github/workflows/pages.yml` runs unit and production-browser tests, builds the standalone HTML, configures Pages metadata and deploys `dist/` when `main` is updated. In repository Settings → Pages → Build and deployment, the source must be **GitHub Actions** (not Deploy from a branch).
