@@ -7,13 +7,16 @@ class FakeParam {
 }
 class FakeNode {
   gain=new FakeParam();frequency=new FakeParam();connections=[];
-  connect(node){this.connections.push(node)}disconnect(){}start(){this.started=true}
-  stop(){queueMicrotask(()=>this.onended?.())}
+  connect(node){this.connections.push(node)}disconnect(){this.disconnected=true}start(){this.started=true}
+  stop(){this.stopped=true;queueMicrotask(()=>this.onended?.())}
 }
 class FakeAudioContext {
   static instances=[];
-  constructor(){this.state='suspended';this.currentTime=0;this.destination={};this.oscillators=[];FakeAudioContext.instances.push(this)}
+  constructor(){this.state='suspended';this.currentTime=0;this.sampleRate=44100;this.destination={};this.oscillators=[];this.sources=[];this.filters=[];FakeAudioContext.instances.push(this)}
   createGain(){return new FakeNode()}createOscillator(){const node=new FakeNode();this.oscillators.push(node);return node}
+  createBuffer(_channels,length){return {getChannelData:()=>new Float32Array(length)}}
+  createBufferSource(){const node=new FakeNode();this.sources.push(node);return node}
+  createBiquadFilter(){const node=new FakeNode();this.filters.push(node);return node}
   createDynamicsCompressor(){return new FakeNode()}resume(){this.state='running';return Promise.resolve()}
   close(){this.state='closed';return Promise.resolve()}
 }
@@ -51,4 +54,32 @@ test('music preference can be disabled before audio unlock without creating a co
 test('missing Web Audio support degrades silently',()=>{
   const state={muted:false,audio:null},audio=createAudioSystem(state,{});
   assert.equal(audio(220),false);audio.startMusic();assert.equal(state.audio,null);audio.dispose();
+});
+
+test('contextual cues synthesize short event-specific phrases and respect mute',async()=>{
+  const {audio}=makeSystem();
+  assert.equal(audio.cue('not-a-cue'),false);
+  assert.equal(audio.cue('discovery'),true);
+  await wait(25);
+  const context=FakeAudioContext.instances[0];
+  assert.ok(context.oscillators.length>=1);
+  audio.setMuted(true);
+  assert.equal(audio.cue('cuddle'),false);
+  audio.setMuted(false);
+  audio.dispose();
+});
+
+test('quiet filtered forest ambience starts with music and is stopped on mute or disposal',async()=>{
+  const {audio}=makeSystem();
+  audio.startMusic();await wait(30);
+  const context=FakeAudioContext.instances[0];
+  assert.equal(context.sources.length,1);
+  assert.equal(context.filters.length,1);
+  assert.equal(context.sources[0].started,true);
+  audio.setMuted(true);
+  assert.equal(context.sources[0].stopped,true);
+  audio.setMuted(false);
+  audio.startMusic();await wait(25);
+  audio.dispose();
+  assert.equal(context.sources.at(-1).stopped,true);
 });
