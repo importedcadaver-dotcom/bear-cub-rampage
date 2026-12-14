@@ -1,3 +1,5 @@
+import { XP_REWARDS } from './progression.js';
+
 const CUB_ACTORS = new Set(['Bramble', 'Clover', 'Biscuit']);
 
 export function actorNameFor(by, player) {
@@ -73,14 +75,14 @@ export function resolveHumanDefeat(state, human, by = state.p, deps = {}) {
   if (assist) {
     deps.addFeed?.(name, 'pack assist', human.role || 'Visitor');
     deps.award?.(state.p.talents?.lungs ? 120 : 80);
-    deps.gainXP?.(state.p.talents?.lungs ? 16 : 10);
+    deps.gainXP?.(state.p.talents?.lungs ? XP_REWARDS.packAssistWithLungs : XP_REWARDS.packAssist);
     if (state.p.talents?.lungs) state.p.energy = Math.min(100, state.p.energy + 12);
     deps.float?.(human.x, human.y - 40, 'PACK ASSIST', deps.palette?.gold || '#e8b75d');
   }
 
   if (by === state.p) {
     state.kills += 1;
-    deps.gainXP?.(human.rare ? 38 : human.guard ? 24 : 12);
+    deps.gainXP?.(human.rare ? XP_REWARDS.rare : human.guard ? XP_REWARDS.guard : XP_REWARDS.ordinary);
     if (human.guard) state.p.enemyWins += 1;
     state.combo += 1;
     state.comboTime = 3;
@@ -94,9 +96,11 @@ export function resolveHumanDefeat(state, human, by = state.p, deps = {}) {
     }
   } else if (!by?.car) {
     by.kills = (by.kills || 0) + 1;
+    by.jump = Math.max(by.jump || 0, .38);
+    by.pose = null;
   } else if (recentContributors.some((entry) => entry.actor === 'Bramble')) {
     // A vehicle can finish a cub-started encounter, but never becomes a Bramble kill.
-    deps.gainXP?.(8);
+    deps.gainXP?.(XP_REWARDS.vehicleAssist);
     deps.award?.(60);
   }
 

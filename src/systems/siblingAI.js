@@ -208,6 +208,10 @@ export function updateSiblings(state, dt, deps = {}) {
       sibling.cd = sibling.attackCooldown;
       sibling.swipe = 0.2;
       hitHuman(prey, sibling, 1, isClover ? 0.9 : 0.32);
+      if (sibling.talk <= 0) {
+        const bark = deps.dialogue?.(sibling.name, isClover ? 'protect' : 'attack');
+        if (bark) { toast(sibling.name + ': ' + bark, 0); sibling.talk = 8; }
+      }
       if (isClover) {
         prey.pinTime = Math.max(prey.pinTime || 0, 1.35);
         prey.pinBy = 'Clover';
@@ -229,9 +233,8 @@ export function updateSiblings(state, dt, deps = {}) {
         blood(food.x, food.y);
         float(sibling.x, sibling.y - 34, stole ? 'STOLEN!' : 'CHOMP!', palette.gold);
         if (sibling.talk <= 0) {
-          const line = stole
-            ? (isClover ? 'Sorry! I was hungry!' : 'Mine now! Mama gonna like me!')
-            : (isClover ? 'I got one! Look look!' : 'Mmm! I not sharing!');
+          const line = deps.dialogue?.(sibling.name, 'steal', { stole, jealousy: sibling.jealousy })
+            || (stole ? (isClover ? 'Sorry! I was hungry!' : 'Mine now! Mama gonna like me!') : (isClover ? 'I got one! Look look!' : 'Mmm! I not sharing!'));
           toast(sibling.name + ': ' + line);
           sibling.talk = 7;
         }
