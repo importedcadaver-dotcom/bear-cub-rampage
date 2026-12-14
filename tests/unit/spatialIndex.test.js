@@ -17,7 +17,7 @@ test('handles negative coordinates, reversed bounds, invalid items and invalid q
   const items=[{id:'negative',x:-80,y:-40,r:4},{id:'positive',x:80,y:40,r:0},{id:'bad',x:NaN,y:0,r:1}];
   const index=createSpatialIndex(items,16,item=>item.r);
   assert.deepEqual(index.query(-90,-50,-70,-30).map(item=>item.id),['negative']);
-  assert.deepEqual(index.query(90,50,70,30),[]);assert.deepEqual(index.query(NaN,0,1,1),[]);
+  assert.deepEqual(index.query(90,50,70,30).map(item=>item.id),['positive']);assert.deepEqual(index.query(NaN,0,1,1),[]);
 });
 test('matches brute-force AABB results across deterministic view windows',()=>{
   const items=Array.from({length:500},(_,i)=>({id:i,x:((i*73)%1700)-850,y:((i*127)%1300)-650,r:(i%7)*3}));
