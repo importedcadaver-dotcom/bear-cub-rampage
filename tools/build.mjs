@@ -23,7 +23,8 @@ async function collectModule(id) {
   source = source.replace(importPattern, (_match, bindings, specifier) => {
     const dependency = normalizeModuleId(id, specifier);
     dependencies.push(dependency);
-    return `const { ${bindings.trim()} } = require(${JSON.stringify(dependency)});`;
+    const destructuring = bindings.trim().replace(/\b([A-Za-z_$][\w$]*)\s+as\s+([A-Za-z_$][\w$]*)\b/g, '$1: $2');
+    return `const { ${destructuring} } = require(${JSON.stringify(dependency)});`;
   });
 
   const exported = [];

@@ -74,6 +74,37 @@ export const ROLES = [
   { n: 'Park warden', color: '#55715d', hp: 2, speed: 154, guard: true, enemy: 'warden', minWave: 2 }
 ];
 
+
+/** Guard archetypes share a schema but use distinct combat and pursuit logic. */
+export const GUARD_PROFILES = Object.freeze({
+  ranger: Object.freeze({
+    id: 'ranger', role: 'Park Ranger', hp: 2, speed: 110, detectionRadius: 360,
+    attackRange: 46, damage: 8, cooldown: 1.3, windup: 0.38,
+    specialBehavior: 'track-and-pursue', knockback: 28, trackDuration: 2.2, markDuration: 3.2, impactTumble: 0.16
+  }),
+  host: Object.freeze({
+    id: 'host', role: 'Camp Host', hp: 3, speed: 80, detectionRadius: 300,
+    attackRange: 54, damage: 6, cooldown: 1.65, windup: 0.56,
+    specialBehavior: 'territory-defender', knockback: 42, guardLeash: 250, impactTumble: 0.24
+  }),
+  heavy: Object.freeze({
+    id: 'heavy', role: 'Security Officer', hp: 4, speed: 92, detectionRadius: 380,
+    attackRange: 58, damage: 16, cooldown: 2.15, windup: 0.78,
+    specialBehavior: 'telegraphed-bruiser', knockback: 58, impactTumble: 0.62
+  }),
+  control: Object.freeze({
+    id: 'control', role: 'Animal Control Officer', hp: 3, speed: 112, detectionRadius: 360,
+    attackRange: 50, damage: 8, cooldown: 1.55, windup: 0.62,
+    specialBehavior: 'energy-disruptor', knockback: 36, energyDrain: 18,
+    siblingStun: 1.0, siblingRetreat: 2.2, impactTumble: 0.34
+  }),
+  warden: Object.freeze({
+    id: 'warden', role: 'Park Warden', hp: 2, speed: 154, detectionRadius: 420,
+    attackRange: 45, damage: 10, cooldown: 0.95, windup: 0.28,
+    specialBehavior: 'interceptor', knockback: 30, interceptLead: 0.38, impactTumble: 0.12
+  })
+});
+
 export const RARE_SPEECH = {
   'Park superintendent': 'Clear the campground!',
   'Expedition leader': 'The map never mentioned bears!',

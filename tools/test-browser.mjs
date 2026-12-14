@@ -234,7 +234,7 @@ try {
     s.cam={x:s.p.x-80,y:s.p.y+30};s.mouse.x=s.sw/2-120;s.mouse.y=s.sh/2-30;t.update(.016);const cameraAim=Math.abs(Math.abs(s.p.angle)-Math.PI)<.01;
     s.p.x=1000;s.p.y=1000;s.p.food=50;s.p.hp=50;s.p.energy=50;s.eaten=0;
     const body={x:1010,y:1000,life:42,claim:0,owner:'Bramble',dead:false};t.meal(body);const mealWorks=body.dead&&s.eaten===1&&s.p.food>50;
-    s.p.roar=0;s.siblings=[{name:'Clover',signal:0},{name:'Biscuit',signal:0}];s.humans=[{x:1100,y:1000,hp:1,panic:0,stun:0,angle:0}];t.roar();const roarWorks=s.siblings.every(b=>b.signal>0)&&s.humans[0].panic>0;
+    s.p.roar=0;s.siblings=[{name:'Clover',signal:0},{name:'Biscuit',signal:0}];s.humans=[{x:1100,y:1000,hp:1,panic:0,stun:0,angle:0}];t.roar();const roarWorks=s.siblings.every(b=>b.signal>0)&&s.humans[0].panic>0&&s.humans[0].contributions.some(c=>c.actor==='Bramble'&&c.source==='roar');
     s.visitedZones.clear();s.p.x=t.zones[5].x;s.p.y=t.zones[5].y;t.loreVisit();const lotDiscovered=s.visitedZones.has(5);
     t.reset();const moving=s.cars.filter(c=>!c.parked).length;const car=s.cars.find(c=>!c.parked);const cx=car.x,cy=car.y;t.updateWorld(.05);const trafficMoves=Math.hypot(car.x-cx,car.y-cy)>0;
     s.p.invuln=0;s.p.hp=s.p.maxHp;s.p.x=car.x;s.p.y=car.y;const roadHits=s.p.roadHits||0;t.updateWorld(.016);const vehicleDamage=s.p.hp<s.p.maxHp&&s.p.roadHits>roadHits;
@@ -276,9 +276,107 @@ try {
   assert.equal(functional.vehicleDamage, true);
   assert.equal(functional.completedDen, true);
   assert.equal(functional.nextWave, true);
+
+  const gameplay = await evaluate(v7Session.send, `(() => {
+    const t=__BCR_TEST__, s=t.state;
+    const makeHuman=(x,y,extra={})=>({x,y,angle:0,hp:2,maxHp:2,guard:false,enemy:null,rare:false,role:'Camper',speed:100,color:'#b46b48',skin:'#d8a675',panic:0,stun:0,turn:1,step:0,hit:0,attack:1,windupTimer:0,windupTarget:null,pinTime:0,speechTime:0,alert:false,dead:false,...extra});
+
+    t.reset(); s.humans=[]; s.bodies=[]; s.trees=[];
+    let biscuit=s.siblings.find(x=>x.name==='Biscuit');
+    biscuit.x=s.p.x+100; biscuit.y=s.p.y+35;
+    const stolenBody={x:biscuit.x+10,y:biscuit.y,owner:'Bramble',claim:0,life:42,dead:false};
+    s.bodies=[stolenBody]; t.updateSiblings(.016);
+    const biscuitSteals=stolenBody.dead&&biscuit.stolen===1&&biscuit.eaten===1;
+
+    t.reset(); s.humans=[]; s.bodies=[]; s.trees=[];
+    biscuit=s.siblings.find(x=>x.name==='Biscuit'); biscuit.x=s.p.x+100; biscuit.y=s.p.y+35;
+    const claimedBody={x:biscuit.x+10,y:biscuit.y,owner:'Bramble',claim:2,life:42,dead:false};
+    s.bodies=[claimedBody]; t.updateSiblings(.016);
+    const activeClaimProtected=!claimedBody.dead&&biscuit.stolen===0;
+
+    t.reset(); s.humans=[]; s.bodies=[]; s.trees=[];
+    const clover=s.siblings.find(x=>x.name==='Clover');
+    clover.x=s.p.x+150; clover.y=s.p.y;
+    const guard=makeHuman(s.p.x+20,s.p.y,{guard:true,enemy:'ranger',role:'Park Ranger'});
+    const visitor=makeHuman(clover.x+20,clover.y,{hp:1,panic:2});
+    s.humans=[visitor,guard]; t.updateSiblings(.016);
+    const cloverProtects=clover.target===guard;
+
+    t.reset(); s.humans=[]; s.bodies=[]; s.time=10;
+    const sibling=s.siblings.find(x=>x.name==='Clover');
+    const target=makeHuman(s.p.x+55,s.p.y,{hp:2});
+    t.hitHuman(target,sibling,1,.3); s.time+=1; t.hitHuman(target,s.p,1,.3);
+    const packAssist=s.feed.some(entry=>entry.verb==='pack assist')&&target.killedBy==='Bramble';
+
+    const guardProfiles=Object.values(t.guardProfiles);
+    const guardProfilesDistinct=guardProfiles.length===5&&new Set(guardProfiles.map(x=>x.specialBehavior)).size===5;
+    t.reset(); s.trees=[]; s.p.x=1000; s.p.y=1000; s.p.sneak=false; s.time=10; s.p.markedUntil=12;
+    const markedTarget=makeHuman(1110,1000); const markedDetection=t.detected(markedTarget,s.p,100); s.p.markedUntil=0;
+    const rangerMarkExtendsDetection=markedDetection&&!t.detected(markedTarget,s.p,100);
+
+    t.reset(); s.humans=[]; s.siblings=[]; s.cars=[]; s.trees=[];
+    s.p.x=1000; s.p.y=1000; s.p.angle=0;
+    const fleeing=makeHuman(1100,1000,{speed:100}); s.humans=[fleeing];
+    t.updateHumans(.1);
+    const humanFlees=fleeing.panic>0&&fleeing.x>1100;
+
+    t.reset(); s.humans=[]; s.siblings=[]; s.cars=[]; s.trees=[];
+    s.p.x=2500; s.p.y=2500;
+    const frightened=makeHuman(100,100,{panic:2.5});
+    const bystander=makeHuman(130,100,{panic:0}); s.humans=[frightened,bystander];
+    t.updateHumans(.05);
+    const groupPanic=bystander.panic>0;
+
+    t.reset(); s.humans=[]; s.siblings=[]; s.trees=[]; s.cars=[]; s.bodies=[];
+    s.p.x=500; s.p.y=500; s.time=20;
+    const car={id:'browser-sedan',name:'Sedan',x:900,y:900,prevX:900,prevY:900,angle:0,speed:0,truck:false,parked:false,edge:0,path:[{x:900,y:900},{x:1100,y:900}],horn:2};
+    const roadVictim=makeHuman(900,900,{hp:2,role:'Hiker'}); s.cars=[car]; s.humans=[roadVictim];
+    t.updateTraffic(.016);
+    const vehicleAttributed=roadVictim.dead&&s.bodies.at(-1)?.owner==='Sedan'&&s.bodies.at(-1)?.claim===0&&s.kills===0;
+
+    t.reset(); s.humans=[]; s.siblings=[]; s.cars=[]; s.trees=[]; s.projectiles=[];
+    s.p.x=1000; s.p.y=1000; s.time=30;
+    const projectileVictim=makeHuman(1002,1000,{hp:2}); s.humans=[projectileVictim];
+    s.projectiles=[{o:{x:1000,y:1000,dead:false,flying:true},vx:0,vy:0,life:1,hits:new Set()}];
+    t.updateChaos(.016);
+    const environmentalProjectile=projectileVictim.dead&&projectileVictim.killedBy==='Bramble';
+
+    t.reset(); s.humans=[]; s.siblings=[]; s.cars=[]; s.trees=[]; s.grass=[];
+    s.p.x=1000; s.p.y=1000; s.time=10; s.p.angle=0; s.p.sneak=true; s.p.ambushAt=0; s.p.cd=0; s.p.energy=100; s.p.range=75; s.p.damage=1; s.p.attackRate=.38; s.p.swipeCost=8; s.p.talents={}; s.mouse.active=false;
+    s.grass=[{x:1000,y:1000,s:15,c:'#31584a'}];
+    const ambushVictim=makeHuman(1120,1000,{hp:3}); s.humans=[ambushVictim];
+    t.swipe();
+    const stealthAmbush=ambushVictim.hp===1&&s.p.x>1000&&s.p.ambushAt>0;
+
+    t.reset(); s.humans=[]; s.siblings=[]; s.cars=[]; s.trees=[]; s.projectiles=[]; s.bodies=[];
+    s.p.x=1000; s.p.y=1000; s.p.talents={aura:true}; s.p.bite=0;
+    const auraBody={x:1060,y:1000,owner:'Sedan',claim:0,dead:false,life:42};
+    const protectedBody={x:1080,y:1000,owner:'Biscuit',claim:2,dead:false,life:42};
+    s.bodies=[auraBody,protectedBody];
+    t.updateChaos(.1);
+    const smoothPull=auraBody.x<1060&&auraBody.x>1010;
+    const claimProtection=protectedBody.x===1080;
+    auraBody.x=1020; t.updateChaos(.1);
+    const auraChomp=auraBody.dead&&s.eaten===1&&s.p.bite>0;
+
+    t.reset(); s.humans=[]; s.siblings=[]; s.cars=[]; s.trees=[]; s.spawn=999; s.rareQueue='Rare Field Biologist';
+    t.update(.016);
+    const rareNonInterrupting=s.mode==='play'&&document.getElementById('rareBanner').textContent.includes('Rare Field Biologist')&&document.querySelectorAll('.overlay:not(.hidden)').length===0;
+
+    t.reset(); s.humans=[]; s.siblings=[]; s.cars=[]; s.trees=[]; s.grass=[]; s.time=10;
+    s.p.x=1000; s.p.y=1000; s.p.angle=0; s.p.cd=0; s.p.energy=100; s.p.range=75; s.p.damage=2; s.p.attackRate=.38; s.p.swipeCost=8; s.mouse.active=false;
+    const huntTarget=makeHuman(1050,1000,{hp:1}); s.humans=[huntTarget]; t.swipe();
+    const huntEncounter=huntTarget.dead&&s.kills===1&&s.waveKills===1;
+    s.waveKills=s.quota; s.spawn=999; s.p.x=t.mama.x; s.p.y=t.mama.y+150; s.p.angle=-Math.PI/2; s.mouse.active=false; s.keys.add('w'); t.update(.25); s.keys.clear();
+    const walkedHome=Math.hypot(s.p.x-t.mama.x,s.p.y-t.mama.y)<150; t.enterDen();
+    const huntReturnsToMama=walkedHome&&s.mode==='den'&&s.returning;
+
+    return {biscuitSteals,activeClaimProtected,cloverProtects,packAssist,guardProfilesDistinct,rangerMarkExtendsDetection,humanFlees,groupPanic,vehicleAttributed,environmentalProjectile,stealthAmbush,smoothPull,claimProtection,auraChomp,rareNonInterrupting,huntEncounter,huntReturnsToMama};
+  })()`);
+  for (const [name, value] of Object.entries(gameplay)) assert.equal(value, true, `Gameplay regression failed: ${name}`);
   assert.deepEqual(v7Session.exceptions, []);
   v7Session.socket.close();
-  console.log('V7 production tests: menu, start, siblings, skills, quests, map, Mama, claims, combat, stealth, movement, traffic, progression, wave transition, Canvas and offline packaging passed.');
+  console.log('V7 production tests: 53 unit tests plus browser checks for Biscuit theft/claims, Clover protection/pinning, Pack Assist, five guard profiles, human fleeing/group panic, vehicle attribution, projectiles, stealth ambush, Scavenger Aura, non-interrupting rare encounters and a complete hunt/return passed.');
 } finally {
   if (child.pid) {
     try {

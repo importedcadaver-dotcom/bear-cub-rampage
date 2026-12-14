@@ -3,8 +3,7 @@
 ## Source inventory
 
 | Measure | V6 | V7 |
-|---|---:|---:|
-| Original HTML size | 98,680 bytes | 84,681 bytes |
+|---|---:|---:|| Original HTML size | 98,680 bytes | 84,681 bytes |
 | Inline JavaScript | 80,677 bytes | 72,288 bytes |
 | Inline CSS | 10,471 bytes | 5,419 bytes |
 | Named function declarations | 88 | 95 |
@@ -30,31 +29,31 @@ V6's sibling meal selection includes bodies owned by the sibling **or bodies who
 
 V7's `updateSiblings()` only searches for food where `b.owner === s.name`. The `stolen` counter is still initialized on the siblings, but the old Bramble-food theft path is gone. This is a behavioral regression, not an intentional balance change.
 
-**Disposition:** documented for Prompt 2. Prompt 1 does not alter gameplay.
+**Disposition:** restored in Prompt 2. Siblings may consume their own claimed bodies or any body after its claim expires; active claims belonging to another cub block theft. `eaten` counts all sibling meals; the legacy `stolen` counter specifically counts taking Bramble-owned meals, matching V6.
 
 ### 2. V7 removed its in-file regression harness
 
 V6 has a `?test` harness with 82 assertions. V7 contains no equivalent harness. This made it much easier for a later V7 change to silently remove V6 behavior.
 
-**Disposition:** V6's 82 assertions are retained and run from `npm run test:browser`. V7-specific unit and browser checks have been added.
+**Disposition:** V6's 82 assertions are retained and run from `npm run test:browser`. V7 now has 53 unit tests plus production-browser checks for AI, attribution, traffic, environmental abilities and the complete hunt/return path.
 
 ### 3. Secondary toast is hidden by CSS
 
 V7's JavaScript populates and toggles `#toastSecondary`, but the stylesheet sets that element to `display:none`. The secondary queue therefore cannot be seen even when populated.
 
-**Disposition:** recorded for the UI/visual milestone. Prompt 1 extracts the notification queue without changing its presentation.
+**Disposition:** remains recorded for the UI/visual milestone. Prompt 2 does not redesign the notification hierarchy.
 
 ### 4. Parking-lot loop is not drawn on the park map
 
 Traffic uses a separate `lotLoop`, but `renderParkMap()` draws the curved trails and main `roadLoop`, then paints the parking-lot area without drawing the lot's route. The traffic can move through a route that the map does not clearly depict.
 
-**Disposition:** recorded for the map/visual milestone. No map behavior changed in Prompt 1.
+**Disposition:** remains recorded for the map/visual milestone. Prompt 2 preserves both traffic loops but does not redesign the park map.
 
 ### 5. Kill-feed DOM is rebuilt from HUD refresh
 
 `updateHUD()` calls `renderFeed()`, and `update()` calls `updateHUD()` during active play. `renderFeed()` clears and rebuilds the feed DOM each refresh even when the feed contents have not changed.
 
-**Disposition:** recorded for the UI/performance milestone. No rendering behavior changed in Prompt 1.
+**Disposition:** remains recorded for the UI/performance milestone. Prompt 2 does not alter kill-feed rendering.
 
 ## Prompt 1 migration notes
 
@@ -63,14 +62,14 @@ Traffic uses a separate `lotLoop`, but `renderParkMap()` draws the curved trails
 - Skill, quest and den purchase data are extracted to `src/systems/progression.js`.
 - The existing save keys and legacy fallback order are centralized in `src/persistence/saveStore.js`.
 - Procedural audio and toast queue logic are in focused modules.
-- The runtime coordinator remains in `src/core/game.js` to avoid changing gameplay while establishing the architecture.
+- The runtime coordinator remains in `src/core/game.js`; Prompt 2 extracts combat, sibling AI, human AI and traffic into focused modules.
 - The production build is one self-contained HTML file.
 
 ## Verification snapshot
 
 - `npm ci`: passed (zero external dependencies).
-- `npm test`: 19/19 unit tests passed.
-- `npm run build`: passed; 8 source modules bundled into one standalone HTML file.
-- `npm run test:browser`: V6 82/82 baseline assertions passed; V7 production smoke and functional checks passed with no uncaught JavaScript exceptions.
+- Prompt 1 baseline: 19 unit tests; 8 source modules.
+- Prompt 2: 53/53 unit tests passed; 12 source modules bundled into one standalone HTML file.
+- `npm run test:browser`: V6 82/82 baseline assertions passed; V7 production-browser checks passed for Biscuit theft/claims, Clover protection/pinning, Pack Assist, five guard profiles, human fleeing/group panic, vehicle attribution, projectiles, stealth ambush, Scavenger Aura, non-interrupting rare encounters and a complete hunt/return path.
 
 The browser harness uses a fresh `about:blank` page and injects the standalone HTML through DevTools. The local environment's browser policy blocks ordinary localhost/file navigations, so this verifies execution of the actual production bytes but does not simulate a normal address-bar navigation or a true same-origin browser reload. Save migration and persistence behavior are independently covered with a deterministic storage mock in the unit suite.
