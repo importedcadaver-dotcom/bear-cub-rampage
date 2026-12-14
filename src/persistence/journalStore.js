@@ -1,3 +1,9 @@
+export const REGION_JOURNAL_IDS = Object.freeze([
+  'region-pine-ridge', 'region-honey-creek', 'region-cedar-loop',
+  'region-lookout', 'region-mama-grove', 'region-parking-lot',
+  'region-visitor-center', 'region-salmon-bend', 'region-meadow'
+]);
+
 export const JOURNAL_CATEGORIES = Object.freeze([
   { id: 'regions', label: 'Regions' },
   { id: 'field', label: 'Field notes' },

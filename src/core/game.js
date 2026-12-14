@@ -4,7 +4,7 @@ import { createFieldGuide, fieldHint } from '../ui/fieldGuide.js';
 import { createAudioSystem } from '../audio/audio.js';
 import { createNotificationSystem } from '../ui/notifications.js';
 import { createSkillBranches, createTasks, DEN_ITEMS, quotaFor, initialSpawnCount, guardSpawnChance, xpRequired, XP_REWARDS } from '../systems/progression.js';
-import { createJournalStore, JOURNAL_CATEGORIES, JOURNAL_ENTRIES } from '../persistence/journalStore.js';
+import { createJournalStore, JOURNAL_CATEGORIES, JOURNAL_ENTRIES, REGION_JOURNAL_IDS } from '../persistence/journalStore.js';
 import { createDialogueSystem } from '../systems/dialogue.js';
 import { WORLD_WIDTH, WORLD_HEIGHT, REGION_ORDER, REGION_NAMES, ZONES, ZONE_LORE, LORE_SPECS, ROLES, RARE_SPEECH, ROAD_LOOP, LOT_LOOP, CAR_COLORS, GUARD_PROFILES } from '../world/parkData.js';
 import { applyHumanHit, resolveHumanDefeat } from '../systems/combat.js';
@@ -128,7 +128,7 @@ function rebuildRenderIndex(){renderIndex={grassSource:state.grass,terrainSource
 function ensureRenderIndex(){if(!renderIndex||renderIndex.grassSource!==state.grass||renderIndex.terrainSource!==state.terrain||renderIndex.treesSource!==state.trees||renderIndex.grassLength!==state.grass.length||renderIndex.terrainLength!==state.terrain.length||renderIndex.treesLength!==state.trees.length)rebuildRenderIndex();}
 function visibleRenderItems(){ensureRenderIndex();const cell=512,pad=450,left=Math.floor((state.cam.x-state.sw/2-pad)/cell),right=Math.floor((state.cam.x+state.sw/2+pad)/cell),top=Math.floor((state.cam.y-state.sh/2-pad)/cell),bottom=Math.floor((state.cam.y+state.sh/2+pad)/cell),key=[left,right,top,bottom].join(':');if(key!==renderWindowKey){const minX=left*cell,minY=top*cell,maxX=(right+1)*cell,maxY=(bottom+1)*cell;visibleRenderWindow={terrain:renderIndex.terrain.query(minX,minY,maxX,maxY),grass:renderIndex.grass.query(minX,minY,maxX,maxY),trees:renderIndex.trees.query(minX,minY,maxX,maxY)};renderWindowKey=key;}return visibleRenderWindow;}
 function addLoreProps(){loreSpecs.forEach((spec,i)=>{const [kind,lore,dx,dy,zoneIndex,id]=spec;const loc=zones[zoneIndex??i]||zones[i%zones.length];state.props.push({kind,lore,journalId:id||`note-${i}`,x:loc.x+dx,y:loc.y+(kind==='teddy'?215:dy),r:22,dead:false})})}
-function loreVisit(){let i=zones.findIndex((z,i)=>unlocked(i)&&dist(state.p,z)<z.r*.7);if(i>=0&&!state.visitedZones.has(i)){state.visitedZones.add(i);if(i!==4)gainXP(XP_REWARDS.region);discoverJournal(`region-${i}`,false);if(i===4)discoverJournal('wildlife-bears',false);if(i===7)discoverJournal('wildlife-salmon',false);if(i===8)discoverJournal('wildlife-meadow',false);toast(zoneLore[i],1)}}
+function loreVisit(){let i=zones.findIndex((z,i)=>unlocked(i)&&dist(state.p,z)<z.r*.7);if(i>=0&&!state.visitedZones.has(i)){state.visitedZones.add(i);if(i!==4)gainXP(XP_REWARDS.region);if (REGION_JOURNAL_IDS[i]) discoverJournal(REGION_JOURNAL_IDS[i],false);if(i===4)discoverJournal('wildlife-bears',false);if(i===7)discoverJournal('wildlife-salmon',false);if(i===8)discoverJournal('wildlife-meadow',false);toast(zoneLore[i],1)}}
 function buildMap(){
   state.props=[];state.trees=[];state.grass=[];state.terrain=[];
   for(let i=0;i<4200;i++)state.grass.push({x:rand(30,W-30),y:rand(30,H-30),s:rand(3,10),c:pick(['#50725b','#98a66a','#b9ad76']),kind:'grass',seed:rand(0,100)});

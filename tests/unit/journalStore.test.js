@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { JOURNAL_CATEGORIES, JOURNAL_ENTRIES, createJournalStore } from '../../src/persistence/journalStore.js';
+import { JOURNAL_CATEGORIES, JOURNAL_ENTRIES, REGION_JOURNAL_IDS, createJournalStore } from '../../src/persistence/journalStore.js';
+import { REGION_NAMES } from '../../src/world/parkData.js';
 
 class MemoryStorage {
   #values = new Map();
@@ -14,6 +15,12 @@ test('journal catalogue has unique entries across all five field-guide categorie
   assert.ok(JOURNAL_ENTRIES.length >= 30);
   assert.equal(new Set(JOURNAL_ENTRIES.map(item => item.id)).size, JOURNAL_ENTRIES.length);
   for (const entry of JOURNAL_ENTRIES) assert.ok(JOURNAL_CATEGORIES.some(category => category.id === entry.category));
+  assert.equal(REGION_JOURNAL_IDS.length, REGION_NAMES.length);
+  REGION_JOURNAL_IDS.forEach((id, index) => {
+    const entry = JOURNAL_ENTRIES.find(item => item.id === id);
+    assert.equal(entry?.category, 'regions');
+    assert.equal(entry?.region, REGION_NAMES[index]);
+  });
 });
 
 test('discoveries persist, are idempotent, and remain NEW until opened', () => {
