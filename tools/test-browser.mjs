@@ -33,7 +33,7 @@ const browserArgs = [
   '--disable-breakpad', '--disable-crash-reporter', '--remote-debugging-port=0',
   `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'
 ];
-if (process.platform === 'linux') browserArgs.push('--no-sandbox', '--disable-dev-shm-usage', '--no-zygote', '--single-process', '--ozone-platform=headless');
+if (process.platform === 'linux') browserArgs.push('--no-sandbox', '--disable-dev-shm-usage');
 const child = spawn(browserPath, browserArgs, { stdio: 'ignore', detached: process.platform !== 'win32' });
 
 try {
@@ -50,9 +50,18 @@ try {
   if (!port) throw new Error('Chromium did not publish its DevTools port.');
 
   async function openTarget() {
-    const response = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' });
-    if (!response.ok) throw new Error(`Could not create a browser tab: ${response.status}`);
-    return response.json();
+    let lastError;
+    for (let attempt = 0; attempt < 20; attempt++) {
+      try {
+        const response = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' });
+        if (!response.ok) throw new Error(`Could not create a browser tab: ${response.status}`);
+        return await response.json();
+      } catch (error) {
+        lastError = error;
+        await new Promise((resolve) => setTimeout(resolve, 150));
+      }
+    }
+    throw new Error(`Could not connect to Chromium DevTools at 127.0.0.1:${port}: ${lastError?.message || 'unknown error'}`);
   }
 
   async function connect(target) {
