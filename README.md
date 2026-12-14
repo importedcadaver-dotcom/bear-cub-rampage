@@ -1,8 +1,8 @@
 # Bear Cub Rampage — Bramble National Park
 
-**V9 field release.** Desktop-first, single-player Canvas arcade game. The release remains a self-contained HTML file with procedural Web Audio, no external runtime assets, and a GitHub Pages root entrypoint.
+**V10 field journal update.** Desktop-first, single-player Canvas arcade game. The release remains a self-contained HTML file with procedural Web Audio, no external runtime assets, and a GitHub Pages root entrypoint.
 
-Desktop-first Canvas game. V7 remains the canonical gameplay baseline; V9 adds audio, rendering and release polish. The project uses a dependency-free ES-module development architecture and produces one self-contained HTML release for offline play and GitHub Pages.
+Desktop-first Canvas game. V7 remains the canonical gameplay baseline; V9 added audio and performance polish, while V10 adds persistent discoveries, contextual character dialogue, individualized cub presentation and a ten-wave progression projection. The project uses a dependency-free ES-module development architecture and produces one self-contained HTML release for offline play and GitHub Pages.
 
 ## Run locally
 
@@ -41,7 +41,8 @@ npm run test:all
 ```
 
 - `npm test` runs the Node built-in unit suite covering GameState, persistence, procedural audio, spatial culling, notifications, combat attribution, sibling AI, human AI, guard profiles and traffic.
-- `npm run test:browser` runs the preserved V6 82-assertion regression harness and production-browser checks for the complete hunt, Prompt 2 mechanics, audio toggles, first-hunt guide, spatial culling, keyboard skill-tree navigation, map routes, accessibility states, notification visibility and stable kill-feed rendering.
+- `npm run test:browser` runs the preserved V6 82-assertion regression harness and production-browser checks for the complete hunt, Prompt 2 mechanics, audio toggles, first-hunt guide, spatial culling, keyboard skill-tree navigation, map routes, accessibility states, notification visibility, the field journal and a scripted ten-wave hunt/return loop.
+- `npm run simulate:progression` prints a conservative ten-wave economy/spawn projection. It is a planning model, not a combat-survival guarantee.
 - Set `CHROMIUM_BIN` if the browser executable is not discoverable automatically.
 
 The browser harness injects the actual standalone HTML into a fresh Chromium page through the Chrome DevTools Protocol. This checks the production bytes without relying on a development server or external assets.
@@ -56,16 +57,18 @@ src/
     game.js
     state.js
   world/
-    parkData.js          # park geometry, visitor roster and guard profiles
+    parkData.js          # park geometry, visitor roster, lore props and guard profiles
   systems/
     combat.js            # damage, contribution timestamps and kill attribution
     humanAI.js           # threat evaluation, panic, steering and guard behavior
     siblingAI.js         # Clover/Biscuit behavior and recoverable stagger state
     traffic.js           # road/lot loops and collision handling
-    spatialIndex.js       # uniform-grid culling for static park rendering and grass checks
-    progression.js
+    spatialIndex.js      # uniform-grid culling for static park rendering and grass checks
+    progression.js      # skills, tasks, den upgrades and shared pacing formulas
+    dialogue.js         # character voice profiles and contextual line selection
   persistence/
     saveStore.js
+    journalStore.js    # versioned field discoveries with backup recovery
   audio/
     audio.js              # voice-limited SFX, subtle procedural music, visibility lifecycle
   ui/
@@ -101,6 +104,7 @@ The save adapter preserves the established V7 keys and legacy reads:
 - `bcr-best-v4` with V3/V2/legacy fallback
 - `bcr-mute-v1`
 - `bcr-music-v1`
+- `bcr-journal-v1` with `bcr-journal-backup-v1` recovery
 - `bcr-tutorial-v1` and `bcr-trait-v1` (independent preferences)
 - `bcr-den-v5` with V4/V3 fallback
 

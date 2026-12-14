@@ -399,10 +399,13 @@ function updateGuard(human, profile, threats, state, dt, deps, neighbors) {
     human.windupTarget = attackTarget;
     human.windupFacing = angle;
     human.attackTelegraph = true;
-    if (profile.specialBehavior === 'territory-defender') deps.speech?.(human, 'Stay out of this campground!');
-    else if (profile.specialBehavior === 'telegraphed-bruiser') deps.speech?.(human, 'Hold it right there!');
-    else if (profile.specialBehavior === 'energy-disruptor') deps.speech?.(human, 'Animal control!');
-    else if (profile.specialBehavior === 'interceptor') deps.speech?.(human, 'Cut them off!');
+    const warning = deps.dialogue?.(human, 'warning') || ({
+      'territory-defender': 'Stay out of this campground!',
+      'telegraphed-bruiser': 'Hold it right there!',
+      'energy-disruptor': 'Animal control!',
+      interceptor: 'Cut them off!'
+    })[profile.specialBehavior] || 'Everyone back!';
+    deps.speech?.(human, warning);
   }
   if (human.windupTimer <= 0) human.attackTelegraph = false;
 }
@@ -452,9 +455,9 @@ export function updateHumans(state, dt, deps = {}) {
 
     if (closest) {
       if (!human.alert) {
-        const message = human.rare
+        const message = deps.dialogue?.(human, 'alert') || (human.rare
           ? (deps.rareSpeech?.[human.role] || 'This is not in the field guide!')
-          : human.guard ? 'Everyone back!' : pick(['A bear cub!', 'Get off the trail!', 'Run!']);
+          : human.guard ? 'Everyone back!' : pick(['A bear cub!', 'Get off the trail!', 'Run!']));
         deps.speech?.(human, message);
       }
       human.alert = true;

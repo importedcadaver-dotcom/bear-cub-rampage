@@ -40,11 +40,20 @@ export const ZONE_LORE = [
 ];
 
 export const LORE_SPECS = [
-  ['mapboard', '1938 boundary. Campground added later.', -100, 65],
-  ['flyer', 'Missing campers. Older bear trails ignored.', 105, 85],
-  ['trap', 'Rusted trap. Mama remembers its click.', -110, 70],
-  ['journal', 'Journal: bears used this ridge first.', 105, 85],
-  ['teddy', 'A forgotten toy. Mama had no toys.', 110, 90]
+  ['mapboard', '1938 boundary. Campground added later.', -100, 65, 0, 'note-mapboard'],
+  ['flyer', 'Missing campers. Older bear trails ignored.', 105, 85, 1, 'note-missing-flyer'],
+  ['trap', 'Rusted trap. Mama remembers its click.', -110, 70, 2, 'note-rusted-trap'],
+  ['journal', 'Journal: bears used this ridge first.', 105, 85, 3, 'note-ridge-journal'],
+  ['teddy', 'A forgotten toy. Mama had no toys.', 110, 90, 1, 'note-forgotten-toy'],
+  ['camp-register', 'A campground register full of old arrivals.', -125, 110, 2, 'note-camp-register'],
+  ['ranger-badge', 'A ranger badge marked with old bear sightings.', 125, 95, 3, 'note-ranger-badge'],
+  ['lot-manifest', 'A parking manifest. Too many cars.', -125, 100, 5, 'note-lot-manifest'],
+  ['visitor-map', 'A visitor map with an erased older trail.', 115, 115, 6, 'note-visitor-map'],
+  ['river-log', 'A river log records the salmon runs.', -145, 120, 7, 'note-river-log'],
+  ['flower-press', 'Pressed flowers from the old meadow.', 125, 105, 8, 'note-flower-press'],
+  ['creek-photo', 'A photograph of the creek before expansion.', -140, 120, 1, 'note-creek-photo'],
+  ['cedar-receipt', 'A receipt for the later campground extension.', 140, 130, 2, 'note-cedar-receipt'],
+  ['grove-sign', 'A boundary sign at the edge of Mama’s grove.', -125, 120, 4, 'note-grove-sign']
 ];
 
 // Preserve the exact V7 roster order; later roles are appended to the original

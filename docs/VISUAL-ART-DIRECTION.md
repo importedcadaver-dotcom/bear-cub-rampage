@@ -8,7 +8,7 @@ The main menu, skill tree, den and map share a warm field-guide panel treatment,
 
 ## Bears and people
 
-The bear renderer uses one directional cub silhouette for Bramble, Clover and Biscuit, with individual fur palettes and scale retained. It now has visible walk/sprint gait, an extended swipe paw, eating mouth movement, roar mouth/ring feedback, sleep eyes and dazed stars. The animation remains procedural and uses no external artwork.
+The bear renderer keeps the same directional brown-bear anatomy and hitboxes, but Bramble, Clover and Biscuit now have distinct face widths, cheek shapes, ear silhouettes, muzzle proportions and small individual markings. Bramble retains the balanced base cub face; Clover has a rounder, slightly broader-eyed expression; Biscuit has a subtly drooped ear and heavier cheeks. Idle motion adds small head bobs, Clover's occasional sniff, and Biscuit's brief grooming paw. Sibling takedowns trigger a short excited hop. Mama remains an adult bear with her shorter, broader muzzle. All changes are procedural Canvas drawing; no external artwork or collision changes.
 
 Human silhouettes now distinguish the five guard profiles by coat shape, headwear, equipment and high-contrast uniform details. Existing visitor roles keep their equipment cues (camera, backpack, fishing rod, binoculars, etc.). These are visual-only changes; hitboxes and AI profiles are unchanged.
 

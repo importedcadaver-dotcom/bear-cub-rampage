@@ -173,7 +173,7 @@ export function updateTraffic(state, dt, deps = {}) {
       if (state.time < (sibling.vehicleStunUntil || 0)) continue;
       if (!sweptContact(car, sibling, previous)) continue;
       sibling.vehicleStunUntil = state.time + 1.05;
-      staggerSibling(sibling, {
+      (deps.staggerSibling || staggerSibling)(sibling, {
         stun: car.truck ? 0.95 : 0.72,
         retreat: car.truck ? 2.0 : 1.55,
         recovery: 0.8,

@@ -1,4 +1,4 @@
-# V9 release checklist
+# V10 release checklist
 
 ## Build and verify
 
@@ -14,6 +14,10 @@
 - Confirm Sound and Music toggles are independent, persist after reload, and both can be muted.
 - Confirm music stops on pause, blur, hidden tab and page exit; it resumes after resuming a hunt.
 - Confirm Mama's adult face has a shorter, broader muzzle while Bramble, Clover and Biscuit keep their shorter cub muzzles.
+- Open the field journal with J from the menu and from a live hunt; check all five categories, undiscovered hints, NEW state, and Escape/back behavior.
+- Discover a region, read a physical note, meet a guard and nuzzle both siblings; confirm the correct entries unlock and survive reload.
+- Verify the Mama cuddle line addresses Bramble, not Biscuit; verify Clover and Biscuit use distinct nuzzle, home, attack, theft and stagger lines.
+- Run `npm run simulate:progression`; inspect the ten-wave table and its explicit assumptions. Do not interpret it as a player-survival benchmark.
 - Complete a hunt, visit Mama, buy an upgrade, die, restart and reload; verify persistent tokens, trophies and furnishings survive.
 - Toggle reduced motion in the OS/browser and verify hit-stop, shake and ambient movement respect the preference.
 - Navigate menu, map and skill tree with keyboard only; verify visible focus and Escape behavior.

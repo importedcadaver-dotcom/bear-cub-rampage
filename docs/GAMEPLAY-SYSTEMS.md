@@ -10,8 +10,20 @@ This document describes the gameplay module boundaries and the behavior contract
 | `systems/siblingAI.js` | Clover/Biscuit target selection, food theft, attack timing and recoverable stagger | Sibling AI fields, target human, body consumed/stolen |
 | `systems/humanAI.js` | Threat evaluation, group panic, steering, escape-route choice and guard archetypes | Human movement/alert/panic/stun/windup fields, player or sibling hit response |
 | `systems/traffic.js` | Traffic loop movement, swept collision checks and vehicle attribution | Cars, player road-hit response, human vehicle hits and sibling stagger |
-| `world/parkData.js` | Static park geometry, visitor roles and guard profiles | No runtime state |
+| `world/parkData.js` | Static park geometry, visitor roles, guard profiles and fourteen inspectable field-note props | No runtime state |
+| `persistence/journalStore.js` | Versioned journal discovery, read state, backup recovery and category data | Owns only `bcr-journal-v1`; does not touch meta saves |
+| `systems/dialogue.js` | Character voice profiles, contextual line selection and per-event no-repeat memory | In-memory dialogue history for the current page session |
 | `core/game.js` | Runtime orchestration, input, rendering, world population and effect callbacks | Owns the single GameState instance |
+
+## Field journal contract
+
+The journal is an optional, persistent field notebook opened with **J** or from the menu, map, skills, den, or pause screen. It has five categories: Regions, Field notes, Wildlife, People, and Family. Undiscovered entries show their title and a short location hint but not their full text. New discoveries remain marked NEW until opened. The catalogue contains nine regional entries, fourteen physical field notes, three wildlife observations, three people observations, and four family entries (33 total).
+
+`createJournalStore()` uses the independent `bcr-journal-v1` key and keeps the last valid snapshot in `bcr-journal-backup-v1`. Records are normalized against the catalogue, duplicate and unknown IDs are discarded, first-discovery wave is retained, and storage exceptions are contained. Existing `bcr-meta-v7`, token, trophy, furnishing, permit, tutorial and trait keys are not rewritten by journal migrations. Region entries unlock on first visit; physical notes unlock when read; family entries unlock through the den and sibling interactions; people and wildlife entries unlock through proximity and regional observation.
+
+## Dialogue contract
+
+`createDialogueSystem()` selects from distinct Mama, Clover, Biscuit, visitor, rare-visitor and guard pools. It avoids an immediate repeated line for the same character/event while allowing a line to recur after other lines in its pool. Context selects hunt success/failure/rare-reward, stolen versus ordinary sibling meals, visitor alert versus rare encounter, and guard-role warnings. Sibling stagger, attacks, den returns, nuzzles and Mama cuddles now use the relevant character pools. The system does not infer unseen events; current game state and the event callback determine which pool is eligible.
 
 ## Biscuit food-theft contract
 
