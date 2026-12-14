@@ -505,9 +505,10 @@ try {
       rows.push({wave:s.wave,quota,defeats:s.waveKills,tokens:s.tokens,level:s.p.level,skillPoints:s.p.skillPoints});
       if(wave<10)t.nextWave();
     }
+    const finalWave=s.wave;
     t.reset();s.p.hp=s.p.maxHp;s.p.invuln=0;s.mode='play';
     for(let wave=0;wave<10;wave++){s.p.invuln=0;t.damage(8,{x:s.p.x-20,y:s.p.y});const body={x:s.p.x,y:s.p.y,life:42,claim:0,owner:'Bramble',dead:false};t.meal(body);}
-    return {rows,finalWave:s.wave,tenWaveLoop:rows.length===10&&rows.every((row,i)=>row.wave===i+1&&row.defeats===row.quota),cuddleLine,survivalHits:10,survivalMeals:10,survivalHP:s.p.hp,survived:s.p.hp>0};
+    return {rows,finalWave,tenWaveLoop:rows.length===10&&rows.every((row,i)=>row.wave===i+1&&row.defeats===row.quota),cuddleLine,survivalHits:10,survivalMeals:10,survivalHP:s.p.hp,survived:s.p.hp>0};
   })()`);
   assert.equal(tenWaveSimulation.error,undefined,JSON.stringify(tenWaveSimulation));
   assert.equal(tenWaveSimulation.tenWaveLoop,true);
