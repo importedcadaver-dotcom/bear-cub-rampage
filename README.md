@@ -1,8 +1,8 @@
 # Bear Cub Rampage — Bramble National Park
 
-**V9 field release.** Desktop-first, single-player Canvas arcade game. The release remains a self-contained HTML file with procedural Web Audio, no external runtime assets, and a GitHub Pages root entrypoint.
+**V10 field journal update.** Desktop-first, single-player Canvas arcade game. The release remains a self-contained HTML file with procedural Web Audio, no external runtime assets, and a GitHub Pages root entrypoint.
 
-Desktop-first Canvas game. V7 remains the canonical gameplay baseline; V9 adds audio, rendering and release polish. The project uses a dependency-free ES-module development architecture and produces one self-contained HTML release for offline play and GitHub Pages.
+Desktop-first Canvas game. V7 remains the canonical gameplay baseline; V9 added audio and performance polish, while V10 adds persistent discoveries, contextual character dialogue, individualized cub presentation and a ten-wave progression projection. The project uses a dependency-free ES-module development architecture and produces one self-contained HTML release for offline play and GitHub Pages.
 
 ## Run locally
 

@@ -1,4 +1,4 @@
-# V9 release checklist
+# V10 release checklist
 
 ## Build and verify
 
