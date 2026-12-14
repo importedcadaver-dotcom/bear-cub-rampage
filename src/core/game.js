@@ -21,12 +21,17 @@ const saveStore = createSaveStore();
 const snd = createAudioSystem(state);
 const { toast, renderToasts, clearToasts, tickToasts } = createNotificationSystem(state, (id) => document.getElementById(id));
 const journalStore = createJournalStore();
+const journalKnown = new Set(journalStore.list().filter(entry => entry.discovered).map(entry => entry.id));
+const journalAttempted = new Set();
 const dialogue = createDialogueSystem();
 let journalReturnMode = 'menu';
 let journalCategory = 'regions';
 let journalSelectedId = null;
 function discoverJournal(id, announce = true) {
+  if (journalKnown.has(id) || journalAttempted.has(id)) return false;
+  journalAttempted.add(id);
   const added = journalStore.discover(id, state.wave || 1);
+  if (added) journalKnown.add(id);
   if (added) {
     snd.cue?.('discovery');
     if (announce) {

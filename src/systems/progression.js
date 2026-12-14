@@ -1,7 +1,7 @@
 /** Progression data factories. Callbacks read the live authoritative state. */
 export const XP_REWARDS = Object.freeze({ ordinary: 12, guard: 24, rare: 38, meal: 7, region: 12, packAssist: 10, packAssistWithLungs: 16, vehicleAssist: 8 });
 export const quotaFor = wave => Math.min(32, 8 + Math.floor((Math.max(1, wave) - 1) * 2.5));
-export const initialSpawnCount = wave => Math.max(9, Math.min(17, 8 + Math.max(1, wave) * 2));
+export const initialSpawnCount = wave => Math.max(1, wave) <= 1 ? 9 : Math.min(17, 8 + Math.max(1, wave) * 2);
 export const guardSpawnChance = wave => Math.max(0, Math.min(.36, .10 + Math.max(1, wave) * .035));
 export const xpRequired = level => 85 + (Math.max(1, level) - 1) * 45;
 export const DEN_ITEMS = [
