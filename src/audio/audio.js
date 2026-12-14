@@ -5,6 +5,7 @@
 export function createAudioSystem(state, windowRef = globalThis.window) {
   const MAX_VOICES = 18, musicNotes = [392,440,523.25,587.33,523.25,440,392,329.63,392,440,493.88,440];
   let context=null,masterBus=null,sfxBus=null,musicBus=null,activeVoices=0,musicTimer=null,musicStep=0;
+  let ambientSource=null,ambientFilter=null,ambientGain=null;
   let musicRequested=false,musicEnabled=true,pageVisible=true,disposed=false;
   const schedule=windowRef?.setTimeout?.bind(windowRef)||globalThis.setTimeout;
   const cancel=windowRef?.clearTimeout?.bind(windowRef)||globalThis.clearTimeout;
@@ -47,16 +48,44 @@ export function createAudioSystem(state, windowRef = globalThis.window) {
   function playSfx(f=220,d=.09,type='triangle',end=f/2,vol=.04){
     if(state.muted||!pageVisible||!ensureContext())return false;resume();return tone(f,d,type,end,vol,sfxBus);
   }
+  function startAmbientBed(){
+    if(ambientSource||!context?.createBuffer||!context?.createBufferSource||!context?.createBiquadFilter)return;
+    try{
+      const length=Math.max(1,Math.floor((context.sampleRate||44100)*2)),buffer=context.createBuffer(1,length,context.sampleRate||44100),data=buffer.getChannelData(0);
+      let filtered=0;for(let i=0;i<length;i++){filtered=filtered*.965+(Math.random()*2-1)*.035;data[i]=filtered*.22;}
+      ambientSource=context.createBufferSource();ambientSource.buffer=buffer;ambientSource.loop=true;
+      ambientFilter=context.createBiquadFilter();ambientFilter.type='lowpass';ambientFilter.frequency.value=520;
+      ambientGain=context.createGain();ambientGain.gain.value=.018;
+      ambientSource.connect(ambientFilter);ambientFilter.connect(ambientGain);ambientGain.connect(musicBus);ambientSource.start();
+    }catch{stopAmbientBed()}
+  }
+  function stopAmbientBed(){
+    try{ambientSource?.stop?.()}catch{}for(const node of [ambientSource,ambientFilter,ambientGain])try{node?.disconnect?.()}catch{}
+    ambientSource=ambientFilter=ambientGain=null;
+  }
   function musicTick(){
     musicTimer=null;if(!musicRequested||!musicEnabled||state.muted||!pageVisible||disposed)return;if(!ensureContext())return;
     const note=musicNotes[musicStep%musicNotes.length];tone(note,.48,'sine',note*.995,.012,musicBus);
     if(musicStep%4===0)tone(note/2,.72,'triangle',note/2,.0045,musicBus);
+    if(musicStep%6===2)tone(1174.66,.12,'sine',1396.91,.0028,musicBus);
     musicStep++;musicTimer=schedule(musicTick,760);
+  }
+  const CUES={
+    discovery:[[523,.10,'sine',784,.024],[784,.16,'sine',1046,.021]],
+    eat:[[185,.075,'triangle',112,.026],[138,.09,'triangle',82,.018]],
+    nuzzle:[[392,.12,'sine',440,.016],[440,.15,'sine',523,.014]],
+    cuddle:[[262,.17,'sine',330,.017],[330,.22,'sine',392,.014]],
+    region:[[330,.16,'triangle',440,.018],[494,.2,'sine',587,.014]],
+    rare:[[392,.12,'triangle',587,.03],[587,.2,'triangle',880,.024]]
+  };
+  function cue(name){
+    const pattern=CUES[name];if(!pattern||state.muted||!pageVisible||disposed||!ensureContext())return false;resume();
+    pattern.forEach((note,index)=>schedule(()=>{if(!disposed&&!state.muted&&pageVisible)tone(...note,sfxBus)},index*85));return true;
   }
   function syncMusic(){
     const shouldPlay=musicRequested&&musicEnabled&&!state.muted&&pageVisible&&!disposed;
-    if(shouldPlay){if(!ensureContext())return;resume();setGain(musicBus,.34);if(musicTimer===null)musicTimer=schedule(musicTick,20)}
-    else{if(musicTimer!==null)cancel(musicTimer);musicTimer=null;setGain(musicBus,0)}
+    if(shouldPlay){if(!ensureContext())return;resume();setGain(musicBus,.34);startAmbientBed();if(musicTimer===null)musicTimer=schedule(musicTick,20)}
+    else{if(musicTimer!==null)cancel(musicTimer);musicTimer=null;stopAmbientBed();setGain(musicBus,0)}
   }
   function setMuted(muted){state.muted=!!muted;if(context)setGain(sfxBus,state.muted?0:.82);syncMusic();return state.muted}
   function setMusicEnabled(enabled){musicEnabled=!!enabled;syncMusic();return musicEnabled}
@@ -65,10 +94,10 @@ export function createAudioSystem(state, windowRef = globalThis.window) {
   function setVisible(visible){pageVisible=!!visible;syncMusic()}
   function unlock(){if(!ensureContext())return false;resume();return true}
   function dispose(){
-    if(disposed)return;if(musicTimer!==null)cancel(musicTimer);musicTimer=null;disposed=true;
+    if(disposed)return;if(musicTimer!==null)cancel(musicTimer);musicTimer=null;stopAmbientBed();disposed=true;
     try{context?.close?.()?.catch?.(()=>{})}catch{}
     context=masterBus=sfxBus=musicBus=null;state.audio=null;
   }
-  Object.assign(playSfx,{setMuted,setMusicEnabled,startMusic,stopMusic,setVisible,unlock,dispose,isMusicEnabled:()=>musicEnabled,activeVoices:()=>activeVoices});
+  Object.assign(playSfx,{setMuted,setMusicEnabled,startMusic,stopMusic,setVisible,unlock,dispose,cue,isMusicEnabled:()=>musicEnabled,activeVoices:()=>activeVoices});
   return playSfx;
 }
