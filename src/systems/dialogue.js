@@ -67,10 +67,6 @@ const LINES = Object.freeze({
     rare: ['This was not on the itinerary!', 'Keep the camera up—no, RUN!', 'Nobody said there would be a bear family.', 'I need a new map. Right now.']
   },
   'Park Ranger': { warning: ['Everyone back from the trail!', 'Stay behind me. Give the bear room!', 'I am calling this in. Keep moving.'] },
-  'Camp Host': { warning: ['This is a restricted campsite!', 'Back away from the tents!', 'I said clear the campground!'] },
-  'Security Officer': { warning: ['Hold it right there!', 'Do not come any closer!', 'I am warning you, bear!'] },
-  'Animal Control Officer': { warning: ['Animal control! Keep your distance!', 'Do not approach the animal!', 'Give me room to work!'] },
-  'Park Warden': { warning: ['Cut them off at the bend!', 'Watch the trail junction!', 'Do not let them reach the lot!'] },
   'Park superintendent': { alert: ['Clear the campground!', 'I want every visitor off this trail!', 'This closure was supposed to be simple.'] },
   'Expedition leader': { alert: ['The map never mentioned bears!', 'Stay with the group. Stay—where is everybody?', 'We are changing the route. Now.'] },
   'Retired ranger': { alert: ['Those tracks are older than the road.', 'The bears were here first. I told them.', 'I know that old trail. We should leave it alone.'] },
@@ -94,7 +90,6 @@ export function createDialogueSystem(random = Math.random) {
     } else if (event === 'steal') {
       key = context.stole ? 'stealBramble' : 'eat';
     } else if (event === 'alert') {
-      const aliases = { 'Security officer':'Security Officer', 'Animal control officer':'Animal Control Officer', 'Park warden':'Park Warden' };
       owner = context.rare && LINES[context.role]?.alert ? context.role : 'Visitors';
       key = context.rare && LINES[owner]?.alert ? 'alert' : context.rare ? 'rare' : 'alert';
     } else if (event === 'warning') {
