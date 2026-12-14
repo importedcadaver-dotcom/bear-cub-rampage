@@ -9,6 +9,7 @@
     "build": "node tools/build.mjs",
     "test": "node --test tests/unit/*.test.js",
     "test:browser": "node tools/test-browser.mjs",
-    "test:all": "npm test && npm run build && npm run test:browser"
+    "simulate:progression": "node tools/simulate-progression.mjs",
+    "test:all": "npm test && npm run simulate:progression && npm run build && npm run test:browser"
   }
 }

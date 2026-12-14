@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGameState } from '../../src/core/state.js';
-import { REGION_NAMES, ZONES, ROLES, ROAD_LOOP, LOT_LOOP } from '../../src/world/parkData.js';
+import { REGION_NAMES, ZONES, ROLES, ROAD_LOOP, LOT_LOOP, LORE_SPECS } from '../../src/world/parkData.js';
 import { DEN_ITEMS, createSkillBranches, createTasks } from '../../src/systems/progression.js';
 
 test('park geography preserves all nine V7 regions and their map data', () => {
@@ -14,6 +14,12 @@ test('park geography preserves all nine V7 regions and their map data', () => {
   ]);
   assert.equal(ROAD_LOOP.length, 4);
   assert.equal(LOT_LOOP.length, 6);
+});
+
+test('fourteen inspectable field-note props map to stable unique journal IDs and valid regions', () => {
+  assert.equal(LORE_SPECS.length,14);
+  assert.equal(new Set(LORE_SPECS.map(spec=>spec[5])).size,14);
+  assert.ok(LORE_SPECS.every(spec=>Number.isInteger(spec[4])&&spec[4]>=0&&spec[4]<9));
 });
 
 test('visitor roster preserves the complete V7 role set and five guard archetypes', () => {

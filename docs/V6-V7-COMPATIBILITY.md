@@ -71,7 +71,8 @@ Traffic uses a separate `lotLoop`, but `renderParkMap()` draws the curved trails
 - `npm ci`: passed (zero external dependencies).
 - Prompt 1 baseline: 19 unit tests; 8 source modules.
 - Prompt 2 baseline: 53/53 unit tests passed; later milestones expanded coverage.
-- V9 release: 69/69 unit tests passed; the standalone build bundled 14 modules. V6's 82/82 regression assertions and the V9 production-browser suite passed for audio controls, spatial culling, Mama/cub rendering, skills, map, den, notifications, and return-to-den.
+- V9 release baseline: 69/69 unit tests passed; the standalone build bundled 14 modules. V6's 82/82 regression assertions passed.
+- Prompt 10 extends the unit suite with journal, dialogue and ten-wave projection tests; the V6 archive remains unchanged. The production-browser suite now covers journal UI/hotkey and a scripted ten-wave hunt/den transition loop.
 - Direct desktop playtesting also confirmed the first-hunt travel and combat loop, meals, littermate AI, guard windups, traffic collisions, quota rewards, permanent den purchases, next-wave transition, death and restart. The first-hunt toast overlap was found during this audit and fixed in the follow-up audit patch.
 
 The browser harness uses a fresh `about:blank` page and injects the standalone HTML through DevTools. The local environment's browser policy blocks ordinary localhost/file navigations, so this verifies execution of the actual production bytes but does not simulate a normal address-bar navigation or a true same-origin browser reload. Save migration and persistence behavior are independently covered with a deterministic storage mock in the unit suite.
