@@ -33,10 +33,10 @@ jobs:
         run: npm ci
       - name: Unit tests
         run: npm test
-      - name: Production browser tests
-        run: npm run test:browser
       - name: Build standalone game
         run: npm run build
+      - name: Production browser tests
+        run: npm run test:browser
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
