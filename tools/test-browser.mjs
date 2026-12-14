@@ -132,7 +132,8 @@ try {
   v6Session.socket.close();
   console.log(`V6 regression reference: ${v6Passes}/82 assertions passed.`);
 
-  const production = await fs.readFile(path.join(root, 'dist/bear-cub-rampage.html'), 'utf8');
+  const production = await fs.readFile(path.join(root, 'dist/index.html'), 'utf8');
+  assert.equal(production, await fs.readFile(path.join(root, 'dist/bear-cub-rampage.html'), 'utf8'), 'Pages index must match the standalone release.');
   const testableProduction = production.replace('</head>', '<script>window.__BCR_TEST_MODE__=true;</script></head>');
   const v7Target = await openTarget();
   const v7Session = await connect(v7Target);
