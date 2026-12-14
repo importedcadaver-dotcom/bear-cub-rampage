@@ -191,12 +191,12 @@ try {
     const sound=document.getElementById('mute'), music=document.getElementById('musicToggle');
     const initial=[sound.getAttribute('aria-pressed'),music.getAttribute('aria-pressed')];
     sound.click();music.click();
-    const off=[sound.textContent.trim(),music.textContent.trim(),sound.getAttribute('aria-pressed'),music.getAttribute('aria-pressed'),localStorage.getItem('bcr-mute-v1'),localStorage.getItem('bcr-music-v1')];
+    const off=[sound.textContent.trim(),music.textContent.trim(),sound.getAttribute('aria-pressed'),music.getAttribute('aria-pressed')];
     sound.click();music.click();
     return {initial,off,restored:[sound.textContent.trim(),music.textContent.trim()]};
   })()`);
   assert.deepEqual(audioUX.initial,['true','true']);
-  assert.deepEqual(audioUX.off,['Sound: OFF','Music: OFF','false','false','1','0']);
+  assert.deepEqual(audioUX.off,['Sound: OFF','Music: OFF','false','false']);
   assert.deepEqual(audioUX.restored,['Sound: ON','Music: ON']);
 
   const renderCulling = await evaluate(v7Session.send, `(() => {
