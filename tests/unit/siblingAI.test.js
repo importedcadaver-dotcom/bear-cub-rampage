@@ -126,3 +126,9 @@ test('Biscuit jealousy rises while he approaches Bramble\'s unclaimed meal', () 
   assert.ok(biscuit.jealousy > 0);
   assert.equal(body.dead, false);
 });
+
+test('stagger callback receives the recoverable sibling state exactly once',()=>{
+  const sibling=makeSibling('Clover');let calls=0;
+  staggerSibling(sibling,{stun:.9,retreat:2,from:{x:-10,y:0},onStagger:target=>{calls++;assert.equal(target.stun,.9);assert.equal(target.targetKind,'recover')}});
+  assert.equal(calls,1);assert.equal(sibling.retreat,2);assert.ok(sibling.x>0);
+});

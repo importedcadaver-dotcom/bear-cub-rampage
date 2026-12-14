@@ -491,7 +491,7 @@ try {
     const makeHuman=(x,y,id)=>({id,x,y,angle:0,hp:1,maxHp:1,guard:false,enemy:null,rare:false,role:'Camper',speed:0,color:'#b46b48',skin:'#d8a675',panic:0,stun:0,turn:1,step:0,hit:0,attack:1,windupTimer:0,windupTarget:null,pinTime:0,speechTime:0,alert:false,dead:false,tags:{},contributions:[]});
     t.reset();s.trees=[];s.grass=[];s.props=[];s.cars=[];s.humans=[];s.bodies=[];s.projectiles=[];t.rebuildRenderIndex();
     s.p.x=1200;s.p.y=1200;s.p.angle=0;s.p.damage=5;s.p.range=120;s.p.attackRate=.1;s.p.swipeCost=1;s.p.hp=s.p.maxHp;s.p.invuln=0;s.p.talents={};s.mouse.active=false;
-    const rows=[];
+    const rows=[];let cuddleLine='';
     for(let wave=1;wave<=10;wave++){
       const quota=s.quota;
       for(let i=0;i<quota;i++){
@@ -501,17 +501,20 @@ try {
       }
       s.p.x=t.mama.x;s.p.y=t.mama.y+100;s.p.invuln=0;s.mode='play';t.enterDen();
       if(s.mode!=='den'||s.waveKills!==quota)return {error:'den return failed',wave,mode:s.mode,quota,defeats:s.waveKills};
+      if(wave===1){document.getElementById('cuddle').click();cuddleLine=document.getElementById('denWords').textContent;}
       rows.push({wave:s.wave,quota,defeats:s.waveKills,tokens:s.tokens,level:s.p.level,skillPoints:s.p.skillPoints});
       if(wave<10)t.nextWave();
     }
     t.reset();s.p.hp=s.p.maxHp;s.p.invuln=0;s.mode='play';
     for(let wave=0;wave<10;wave++){s.p.invuln=0;t.damage(8,{x:s.p.x-20,y:s.p.y});const body={x:s.p.x,y:s.p.y,life:42,claim:0,owner:'Bramble',dead:false};t.meal(body);}
-    return {rows,finalWave:s.wave,finalHP:rows.length?100:0,tenWaveLoop:rows.length===10&&rows.every((row,i)=>row.wave===i+1&&row.defeats===row.quota),survivalHits:10,survivalMeals:10,survivalHP:s.p.hp,survived:s.p.hp>0};
+    return {rows,finalWave:s.wave,tenWaveLoop:rows.length===10&&rows.every((row,i)=>row.wave===i+1&&row.defeats===row.quota),cuddleLine,survivalHits:10,survivalMeals:10,survivalHP:s.p.hp,survived:s.p.hp>0};
   })()`);
   assert.equal(tenWaveSimulation.error,undefined,JSON.stringify(tenWaveSimulation));
   assert.equal(tenWaveSimulation.tenWaveLoop,true);
   assert.equal(tenWaveSimulation.rows.length,10);
   assert.equal(tenWaveSimulation.finalWave,10);
+  assert.match(tenWaveSimulation.cuddleLine,/Bramble/);
+  assert.doesNotMatch(tenWaveSimulation.cuddleLine,/Biscuit/);
   assert.equal(tenWaveSimulation.survivalHits,10);
   assert.equal(tenWaveSimulation.survivalMeals,10);
   assert.equal(tenWaveSimulation.survived,true);
