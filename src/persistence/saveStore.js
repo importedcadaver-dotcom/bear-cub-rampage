@@ -21,6 +21,8 @@ export function createSaveStore(storageOverride) {
     return 0;
   }
   function readMuted(){return get('bcr-mute-v1')==='1';}
+  function readMusic(){const value=get('bcr-music-v1');return value===null||value==='1';}
+  function saveMusic(enabled){return set('bcr-music-v1',enabled?'1':'0');}
   function readDenOwned(){
     for(const key of ['bcr-den-v5','bcr-den-v4','bcr-den-v3']){
       const ids=cleanOwned(decode(get(key)));if(ids!==null)return new Set(ids);
@@ -48,5 +50,5 @@ export function createSaveStore(storageOverride) {
   function saveTutorial(completed){return set('bcr-tutorial-v1',completed?'1':'0');}
   function readTrait(){const value=Number(get('bcr-trait-v1'));return Number.isInteger(value)&&value>=0&&value<=3?value:0;}
   function saveTrait(value){return Number.isInteger(value)&&value>=0&&value<=3&&set('bcr-trait-v1',value);}
-  return Object.freeze({readBest,readMuted,readDenOwned,readMeta,saveMeta,saveBest,saveMuted,readTutorial,saveTutorial,readTrait,saveTrait});
+  return Object.freeze({readBest,readMuted,readMusic,readDenOwned,readMeta,saveMeta,saveBest,saveMuted,saveMusic,readTutorial,saveTutorial,readTrait,saveTrait});
 }

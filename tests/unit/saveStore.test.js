@@ -88,6 +88,13 @@ test('corrupt current meta recovers from last valid snapshot and invalid writes 
   assert.equal(store.saveMeta(meta,new Set(),NaN),false);
   assert.equal(storage.getItem('bcr-meta-v7'),'{broken');
 });
+test('music preference defaults on and persists independently of global mute',()=>{
+  const storage=new MemoryStorage(),store=createSaveStore(storage);
+  assert.equal(store.readMusic(),true);assert.equal(store.saveMusic(false),true);assert.equal(store.readMusic(),false);
+  store.saveMuted(true);assert.equal(store.readMuted(),true);assert.equal(store.readMusic(),false);
+  assert.equal(store.saveMusic(true),true);assert.equal(store.readMusic(),true);
+});
+
 test('tutorial choice and selected trait persist independently of the economy', () => {
   const storage=new MemoryStorage(),first=createSaveStore(storage);
   assert.equal(first.readTutorial(),false);assert.equal(first.readTrait(),0);
