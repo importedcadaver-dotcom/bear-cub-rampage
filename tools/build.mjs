@@ -64,4 +64,6 @@ const outDir = path.join(root, 'dist');
 await fs.mkdir(outDir, { recursive: true });
 const outPath = path.join(outDir, 'bear-cub-rampage.html');
 await fs.writeFile(outPath, output, 'utf8');
+// GitHub Pages resolves the project root to index.html. Publish the exact same standalone build.
+await fs.copyFile(outPath, path.join(outDir, 'index.html'));
 console.log(`Built ${path.relative(root, outPath)} (${Buffer.byteLength(output).toLocaleString()} bytes; ${moduleSources.size} modules).`);

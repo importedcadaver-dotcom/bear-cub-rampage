@@ -109,4 +109,4 @@ See [docs/V6-V7-COMPATIBILITY.md](docs/V6-V7-COMPATIBILITY.md) for intentional V
 
 ## GitHub Pages
 
-`.github/workflows/pages.yml` runs unit and production-browser tests, builds the standalone HTML, configures Pages metadata and deploys `dist/` when `main` is updated. In repository Settings → Pages → Build and deployment, the source must be **GitHub Actions** (not Deploy from a branch).
+`.github/workflows/pages.yml` runs unit and production-browser tests, builds the standalone HTML, configures Pages metadata and deploys `dist/` when `main` is updated. The build publishes `dist/index.html` as a byte-identical copy of `dist/bear-cub-rampage.html`, so both the project root URL and the named standalone file work. Browser tests verify that the two files match. In repository Settings → Pages → Build and deployment, the source must be **GitHub Actions** (not Deploy from a branch).
