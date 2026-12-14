@@ -110,3 +110,9 @@ See [docs/V6-V7-COMPATIBILITY.md](docs/V6-V7-COMPATIBILITY.md) for intentional V
 ## GitHub Pages
 
 `.github/workflows/pages.yml` runs unit and production-browser tests, builds the standalone HTML, configures Pages metadata and deploys `dist/` when `main` is updated. The build publishes `dist/index.html` as a byte-identical copy of `dist/bear-cub-rampage.html`, so both the project root URL and the named standalone file work. Browser tests verify that the two files match. In repository Settings → Pages → Build and deployment, the source must be **GitHub Actions** (not Deploy from a branch).
+
+## Prompt 4 — Mama’s Field Notes
+
+First-hunt tips are contextual, skippable and replayable via the main-menu checkbox. They do not pause or gate gameplay. The quota counts all three cubs; the litter standings show points for the current hunt. A hunt reward can only be collected once per wave. Skill medallions explain prerequisites and den medallions explain permanent costs and shortfalls. The existing nine skills, four tasks, eleven den unlocks, damage values, XP thresholds and spawn pacing are retained. First-hunt XP remains 85 for the first point (four ordinary defeats + four meals + one region discovery = 88 XP). A standard completed hunt pays 2–3 trail tokens; optional tasks and rare encounters provide additional tokens. These are code-derived estimates, not a measured human playtest. No new currency.
+
+Save keys remain compatible with V7. The last valid meta snapshot is backed up, corrupt current data falls back to it, unknown den IDs are filtered, and valid legacy scores/den data are recovered without deleting originals. Tutorial completion and trait selection use separate versioned preference keys. Skills reset; tokens, trophies, unlocks and unlocked traits persist. All three cubs now have broader heads, shorter muzzles, larger rounded ears and eyes; Mama retains her adult proportions.

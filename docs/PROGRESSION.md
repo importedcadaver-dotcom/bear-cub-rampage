@@ -1,0 +1,7 @@
+# Prompt 4: progression and onboarding
+
+- First-hunt guidance follows movement, arrival, swipe, eating, roar, sneak, skill points and context interaction. The quota always overrides optional coaching. First return completes the tutorial; players can hide it or reenable it from the menu.
+- No combat, XP curve, enemy spawn, world geometry or economy redesign. First XP threshold: 85; ordinary defeat 12 XP, meal 7 XP, new region 12 XP. The first hunt requires 8 litter defeats; personal kills and meals both contribute to litter ranking. First place earns 3 tokens; other places earn 2. Fern bed costs 3. A replay can unlock the first region permit after two or more completed hunts, or sooner with optional task/rare rewards. Four tasks are retained, claimed once per run.
+- V7 meta remains canonical; valid previous snapshots are backed up to bcr-meta-v7-backup-v1. No destructive migrations. bcr-tutorial-v1 and bcr-trait-v1 are independent preference keys. Browser localStorage is origin-specific; local file saves are not automatically shared with Pages.
+- All cub head geometry changes are rendering only. Adult Mama keeps her original head and muzzle. No movement/hitbox changes. Corrected the local-coordinate swipe arc to avoid double rotation.
+- Verification: run npm test, npm run build, npm run test:browser; check the first hunt, den rewards, skills, death/restart and reload. Extended human playtesting of progression pacing is still required.
