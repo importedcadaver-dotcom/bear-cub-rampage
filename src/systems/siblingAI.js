@@ -7,7 +7,8 @@ export function staggerSibling(sibling, {
   retreat = 1.5,
   recovery = 0.65,
   knockback = 32,
-  from = null
+  from = null,
+  onStagger = null
 } = {}) {
   sibling.stun = Math.max(sibling.stun || 0, stun);
   sibling.retreat = Math.max(sibling.retreat || 0, retreat);
@@ -26,6 +27,7 @@ export function staggerSibling(sibling, {
     sibling.y += (dy / length) * knockback;
     sibling.angle = Math.atan2(dy, dx);
   }
+  onStagger?.(sibling);
   return sibling;
 }
 
