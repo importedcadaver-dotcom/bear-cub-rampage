@@ -1,12 +1,12 @@
 /** Progression data factories. Callbacks read the live authoritative state. */
 export const DEN_ITEMS = [
-  { id: 'bed', n: 'Fern bed', cost: 3, desc: 'Extra 20 HP at each visit', icon: 'bed' },
-  { id: 'honey', n: 'Honey shelf', cost: 5, desc: 'Start full', icon: 'meal' },
-  { id: 'stones', n: 'Lucky stones', cost: 6, desc: 'Start with 1 skill point', icon: 'star' },
-  { id: 'quilt', n: 'Quilt', cost: 8, desc: '+20 starting HP', icon: 'hide' },
-  { id: 'stout', n: 'Stout trait', cost: 4, desc: 'Unlock Stout', icon: 'hide' },
-  { id: 'swift', n: 'Swift trait', cost: 4, desc: 'Unlock Swift', icon: 'stride' },
-  { id: 'forager', n: 'Forager trait', cost: 4, desc: 'Unlock Forager', icon: 'meal' },
+  { id: 'bed', n: 'Fern bed', cost: 3, desc: 'Restore 20 extra HP after completing a hunt', icon: 'bed' },
+  { id: 'honey', n: 'Honey shelf', cost: 5, desc: 'Start every new run with 100% fullness', icon: 'meal' },
+  { id: 'stones', n: 'Lucky stones', cost: 6, desc: 'Start each new run with 1 skill point', icon: 'star' },
+  { id: 'quilt', n: 'Quilt', cost: 8, desc: '+20 maximum and starting HP each run', icon: 'hide' },
+  { id: 'stout', n: 'Stout trait', cost: 4, desc: 'Unlock Stout: +20 maximum HP next run', icon: 'hide' },
+  { id: 'swift', n: 'Swift trait', cost: 4, desc: 'Unlock Swift: +10% movement speed next run', icon: 'stride' },
+  { id: 'forager', n: 'Forager trait', cost: 4, desc: 'Unlock Forager: +6 healing per meal next run', icon: 'meal' },
   { id: 'cedar', n: 'Cedar Loop', cost: 5, desc: 'Unlock region', icon: 'tree' },
   { id: 'lookout', n: 'Lookout', cost: 6, desc: 'Unlock region', icon: 'tree' },
   { id: 'visitor', n: 'Visitor Center', cost: 8, desc: 'Unlock region', icon: 'tree' },
@@ -35,8 +35,8 @@ export function createSkillBranches(state) {
       n: 'SCAVENGE',
       skills: [
         { id: 'meal', n: 'Good appetite', d: '+5 meal healing', apply: () => state.p.heal += 5 },
-        { id: 'aura', n: 'Scavenger aura', d: 'Pull and eat available meals within 115 units', apply: () => {} },
-        { id: 'feast', n: 'Feast', d: 'Aura expands to 170 units', apply: () => state.p.biteFood += 8 }
+        { id: 'aura', n: 'Scavenger aura', d: 'Auto-eat available meals within 115 units; respects sibling claims', apply: () => {} },
+        { id: 'feast', n: 'Feast', d: 'Aura expands to 170 units; +8 fullness per meal', apply: () => state.p.biteFood += 8 }
       ]
     }
   ];

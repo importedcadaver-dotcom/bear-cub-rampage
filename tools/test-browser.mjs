@@ -180,6 +180,8 @@ try {
   assert.deepEqual(started.siblings, ['Clover', 'Biscuit']);
   assert.equal(started.humans, 9);
   assert.equal(started.nearMama, true);
+  const guide = await evaluate(v7Session.send, `({visible: !document.getElementById('fieldGuide').classList.contains('hidden'), hint:document.getElementById('fieldHint').textContent})`);
+  assert.equal(guide.visible,true);assert.match(guide.hint,/Hold W/);
 
   const skills = await evaluate(v7Session.send, `__BCR_TEST__.openSkills(); ({
     mode: __BCR_TEST__.state.mode,

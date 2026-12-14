@@ -30,7 +30,7 @@ test('den furnishings migrate from older keys and invalid values fall back safel
   storage.setItem('bcr-den-v4', '["bed","honey"]');
   assert.deepEqual([...createSaveStore(storage).readDenOwned()].sort(), ['bed', 'honey']);
   storage.setItem('bcr-den-v5', '{not-json');
-  assert.deepEqual([...createSaveStore(storage).readDenOwned()], []);
+  assert.deepEqual([...createSaveStore(storage).readDenOwned()].sort(), ['bed', 'honey']);
 });
 
 test('meta save validates and normalizes tokens, trophies and owned furnishings', () => {
@@ -72,4 +72,30 @@ test('storage exceptions are contained and do not escape into gameplay', () => {
   assert.deepEqual([...store.readDenOwned()], []);
   assert.deepEqual(store.readMeta(), { meta: { tokens: 0, trophies: 0 }, owned: null });
   assert.equal(store.saveBest(10), false);
+});
+
+
+test('legacy den IDs are validated and deduplicated', () => {
+  const storage=new MemoryStorage();storage.setItem('bcr-den-v3','["bed","bed","fake",9,"cedar"]');
+  assert.deepEqual([...createSaveStore(storage).readDenOwned()],['bed','cedar']);
+});
+test('corrupt current meta recovers from last valid snapshot and invalid writes leave it intact', () => {
+  const storage=new MemoryStorage(),store=createSaveStore(storage),meta={tokens:9,trophies:2};
+  assert.equal(store.saveMeta(meta,new Set(['bed','stout']),9),true);
+  assert.equal(store.saveMeta(meta,new Set(['bed','stout','cedar']),4),true);
+  storage.setItem('bcr-meta-v7','{broken');
+  assert.deepEqual(store.readMeta(),{meta:{tokens:9,trophies:2},owned:['bed','stout']});
+  assert.equal(store.saveMeta(meta,new Set(),NaN),false);
+  assert.equal(storage.getItem('bcr-meta-v7'),'{broken');
+});
+test('tutorial choice and selected trait persist independently of the economy', () => {
+  const storage=new MemoryStorage(),first=createSaveStore(storage);
+  assert.equal(first.readTutorial(),false);assert.equal(first.readTrait(),0);
+  first.saveTutorial(true);first.saveTrait(2);
+  const next=createSaveStore(storage);assert.equal(next.readTutorial(),true);assert.equal(next.readTrait(),2);
+  assert.equal(next.saveTrait(99),false);next.saveTutorial(false);assert.equal(next.readTutorial(),false);
+});
+test('invalid best score does not mask valid legacy score',()=>{
+  const storage=new MemoryStorage();storage.setItem('bcr-best-v4','bad');storage.setItem('bcr-best-v3','42');
+  assert.equal(createSaveStore(storage).readBest(),42);
 });

@@ -252,3 +252,11 @@ button:focus-visible, [role=button]:focus-visible { outline: 3px solid var(--rus
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* First-hunt field notes: one quiet prompt, no modal or input capture. */
+.field-guide { margin-top: 6px; padding: 7px 10px 5px; border-top: 1px solid var(--hud-line); text-align: left; }
+.field-guide-label { font: 800 9px var(--ui-font); letter-spacing: 1.1px; color: var(--gold-light); }
+.field-guide p { margin: 3px 0 4px; font: 12px/1.35 var(--ui-font); color: var(--paper-light); }
+#skipFieldTips { pointer-events: auto; font-size: 10px; padding: 2px 5px; background: transparent; color: var(--paper-dark); border: 0; box-shadow: none; text-decoration: underline; }
+.field-tips-choice { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 7px 0 12px; font: 12px var(--ui-font); color: var(--ink); }
+.field-tips-choice input { accent-color: var(--forest-700); }
