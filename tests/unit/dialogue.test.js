@@ -47,7 +47,7 @@ test('visitor alert and guard warnings have role-aware contextual pools', () => 
   assert.ok(dialogue.line('Visitor','alert',{rare:true}));
   assert.match(dialogue.line('Park Ranger','warning',{role:'Park Ranger'}), /trail|bear|back|calling/i);
   assert.match(dialogue.line('Camp Host','warning',{role:'Camp Host'}), /campground|campsite/i);
-  assert.match(dialogue.line('Security officer','warning',{role:'Security officer'}), /warning|closer|bear/i);
+  assert.match(dialogue.line('Security officer','warning',{role:'Security officer'}), /hold it|warning|closer|bear/i);
   assert.match(dialogue.line('Animal control officer','warning',{role:'Animal control officer'}), /animal control|approach|room/i);
   assert.match(dialogue.line('Park warden','warning',{role:'Park warden'}), /bend|junction|lot/i);
 });

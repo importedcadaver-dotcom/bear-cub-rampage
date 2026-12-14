@@ -1,6 +1,6 @@
 export const REGION_JOURNAL_IDS = Object.freeze([
   'region-pine-ridge', 'region-honey-creek', 'region-cedar-loop',
-  'region-lookout', 'region-mama-grove', 'region-parking-lot',
+  'region-lookout', 'region-grove', 'region-parking',
   'region-visitor-center', 'region-salmon-bend', 'region-meadow'
 ]);
 
