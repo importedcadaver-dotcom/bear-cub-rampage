@@ -29,9 +29,9 @@ const LINES = Object.freeze({
     ],
     cuddle: [
       'Come under my chin, Bramble. No arguing.',
-      'There. Tucked in close. You can rest now.',
-      'My little paws. Hold still; Mama has you.',
-      'You may have this warm spot. Just this once. All right, perhaps twice.'
+      'Bramble, there. Tucked in close. You can rest now.',
+      'My little Bramble. Hold still; Mama has you.',
+      'Bramble, you may have this warm spot. Just this once. All right, perhaps twice.'
     ],
     death: [
       'Bramble! Come home, baby. I am right here.',

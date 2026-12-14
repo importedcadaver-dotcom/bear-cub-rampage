@@ -16,6 +16,7 @@ test('Mama dialogue branches on hunt result and cuddle addresses Bramble', () =>
   assert.match(dialogue.line('Mama','hunt',{won:true,wave:1}), /paws|hunt|home|trail/i);
   assert.match(dialogue.line('Mama','hunt',{won:false,wave:3}), /hunt|home|paws|tomorrow/i);
   assert.match(dialogue.line('Mama','cuddle'), /Bramble/);
+  for (const value of [0,.25,.5,.75,.999]) assert.match(createDialogueSystem(() => value).line('Mama','cuddle'), /Bramble/);
   assert.match(dialogue.line('Mama','death'), /Bramble|little one/i);
 });
 
