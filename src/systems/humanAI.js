@@ -150,7 +150,8 @@ function roadVector(human, deps = {}) {
   return normalize(nearest.x - human.x, nearest.y - human.y);
 }
 
-function herdVector(human, state, base) {  const player = state.p;
+function herdVector(human, state, base) {
+  const player = state.p;
   if (distance(human, player) > 255) return { x: 0, y: 0 };
   const awayFromPlayer = normalize(human.x - player.x, human.y - player.y);
   let best = null;

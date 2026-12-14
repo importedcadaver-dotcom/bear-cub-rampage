@@ -3,7 +3,8 @@
 ## Source inventory
 
 | Measure | V6 | V7 |
-|---|---:|---:|| Original HTML size | 98,680 bytes | 84,681 bytes |
+|---|---:|---:|
+| Original HTML size | 98,680 bytes | 84,681 bytes |
 | Inline JavaScript | 80,677 bytes | 72,288 bytes |
 | Inline CSS | 10,471 bytes | 5,419 bytes |
 | Named function declarations | 88 | 95 |
