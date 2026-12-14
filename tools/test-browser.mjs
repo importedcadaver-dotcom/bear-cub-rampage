@@ -33,7 +33,7 @@ const browserArgs = [
   '--disable-breakpad', '--disable-crash-reporter', '--remote-debugging-port=0',
   `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'
 ];
-if (process.platform === 'linux') browserArgs.push('--no-sandbox', '--disable-dev-shm-usage', '--no-zygote', '--single-process', '--ozone-platform=headless');
+if (process.platform === 'linux') browserArgs.push('--no-sandbox', '--disable-dev-shm-usage');
 const child = spawn(browserPath, browserArgs, { stdio: 'ignore', detached: process.platform !== 'win32' });
 
 try {
@@ -50,9 +50,18 @@ try {
   if (!port) throw new Error('Chromium did not publish its DevTools port.');
 
   async function openTarget() {
-    const response = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' });
-    if (!response.ok) throw new Error(`Could not create a browser tab: ${response.status}`);
-    return response.json();
+    let lastError;
+    for (let attempt = 0; attempt < 20; attempt++) {
+      try {
+        const response = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' });
+        if (!response.ok) throw new Error(`Could not create a browser tab: ${response.status}`);
+        return await response.json();
+      } catch (error) {
+        lastError = error;
+        await new Promise((resolve) => setTimeout(resolve, 150));
+      }
+    }
+    throw new Error(`Could not connect to Chromium DevTools at 127.0.0.1:${port}: ${lastError?.message || 'unknown error'}`);
   }
 
   async function connect(target) {
@@ -145,7 +154,9 @@ try {
     skillNodes: __BCR_TEST__.skillBranches.reduce((n, b) => n + b.skills.length, 0),
     tasks: __BCR_TEST__.tasks.length,
     externalScripts: document.querySelectorAll('script[src]').length,
-    externalStyles: document.querySelectorAll('link[href]').length
+    externalStyles: document.querySelectorAll('link[href]').length,
+    toastSecondaryDisplay: getComputedStyle(document.getElementById('toastSecondary')).display,
+    hasFieldGuideTokens: getComputedStyle(document.documentElement).getPropertyValue('--forest-800').trim() !== ''
   })`);
   assert.equal(initial.mode, 'menu');
   assert.equal(initial.canvas, true);
@@ -155,6 +166,8 @@ try {
   assert.equal(initial.tasks, 4);
   assert.equal(initial.externalScripts, 0);
   assert.equal(initial.externalStyles, 0);
+  assert.notEqual(initial.toastSecondaryDisplay, 'none', 'Secondary toast slot must remain renderable.');
+  assert.equal(initial.hasFieldGuideTokens, true, 'Field-guide CSS tokens must load.');
 
   const started = await evaluate(v7Session.send, `document.getElementById('start').click(); ({
     mode: __BCR_TEST__.state.mode,
@@ -175,6 +188,20 @@ try {
   assert.equal(skills.mode, 'skills');
   assert.equal(skills.nodes, 9);
   assert.equal(skills.quests, 4);
+  const skillUX = await evaluate(v7Session.send, `(() => {
+    const t=__BCR_TEST__, s=t.state; s.p.skillPoints=1; t.renderSkills();
+    const nodes=[...document.querySelectorAll('#skillGrid [role=button]')];
+    const first=nodes[0]; first.focus(); first.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+    return {count:nodes.length,firstState:nodes[0].dataset.state,secondState:nodes[1].dataset.state,prerequisiteLocked:nodes[3].dataset.state,firstTab:nodes[0].getAttribute('tabindex'),secondTab:nodes[1].getAttribute('tabindex'),activeIndex:document.activeElement.dataset.nodeIndex,detail:document.querySelector('#skillGrid .nodeDetail')?.textContent||''};
+  })()`);
+  assert.equal(skillUX.count, 9);
+  assert.equal(skillUX.firstState, 'ready');
+  assert.equal(skillUX.secondState, 'ready');
+  assert.equal(skillUX.prerequisiteLocked, 'locked');
+  assert.equal(skillUX.firstTab, '-1');
+  assert.equal(skillUX.secondTab, '0');
+  assert.equal(skillUX.activeIndex, '1');
+  assert.match(skillUX.detail, /Thick fur|Cutoff|Rake|skill/i);
 
   const map = await evaluate(v7Session.send, `__BCR_TEST__.setMode('play');__BCR_TEST__.openMap(); ({
     mode: __BCR_TEST__.state.mode,
@@ -182,6 +209,14 @@ try {
   })`);
   assert.equal(map.mode, 'map');
   assert.equal(map.destinations, 9);
+  const mapVisuals = await evaluate(v7Session.send, `(() => {
+    const cv=document.getElementById('parkChart'),g=cv.getContext('2d');
+    return {legend:document.querySelector('.map-legend')?.textContent||'',lotLoop:__BCR_TEST__.lotLoop.length,lotRoutePixel:Array.from(g.getImageData(468,170,1,1).data)};
+  })()`);
+  assert.match(mapVisuals.legend, /Parking loop/);
+  assert.equal(mapVisuals.lotLoop, 6);
+  assert.equal(mapVisuals.lotRoutePixel[3], 255);
+  assert.ok((mapVisuals.lotRoutePixel[0] > 150 && mapVisuals.lotRoutePixel[1] < 150) || (mapVisuals.lotRoutePixel[0] > 220 && mapVisuals.lotRoutePixel[1] > 160), 'The parking-lot loop must be visibly drawn on the map.');
 
   const den = await evaluate(v7Session.send, `__BCR_TEST__.setMode('play');__BCR_TEST__.enterDen(); ({
     mode: __BCR_TEST__.state.mode,
@@ -191,6 +226,10 @@ try {
   assert.equal(den.mode, 'den');
   assert.equal(den.title, 'Mama’s den');
   assert.equal(den.next, 'Back to the trail');
+  const denVisuals = await evaluate(v7Session.send, `({nodes:document.querySelectorAll('#denShop [role=button]').length,legend:document.querySelector('#den .upgrade-legend')?.textContent||'',svg:!!document.querySelector('#denShop svg.medallions')})`);
+  assert.equal(denVisuals.nodes, 11);
+  assert.equal(denVisuals.svg, true);
+  assert.match(denVisuals.legend, /Owned.*Available.*Locked/);
   await evaluate(v7Session.send, `document.getElementById('denNext').click();__BCR_TEST__.draw();`);
   const final = await evaluate(v7Session.send, `({mode:__BCR_TEST__.state.mode,width:document.getElementById('game').width,height:document.getElementById('game').height})`);
   assert.equal(final.mode, 'play');
@@ -276,6 +315,23 @@ try {
   assert.equal(functional.vehicleDamage, true);
   assert.equal(functional.completedDen, true);
   assert.equal(functional.nextWave, true);
+
+  const feedUX = await evaluate(v7Session.send, `(() => {
+    const t=__BCR_TEST__,root=document.getElementById('killFeed');
+    t.reset();t.addFeed('Bramble','claw','Camper');const first=root.firstElementChild;
+    let replaceCalls=0;const original=root.replaceChildren.bind(root);root.replaceChildren=(...args)=>{replaceCalls++;return original(...args)};
+    for(let i=0;i<8;i++)t.updateHUD();
+    const stable=first===root.firstElementChild;root.replaceChildren=original;
+    const trees=new Set(t.state.trees.map(x=>x.type));const flora=new Set(t.state.grass.filter(x=>x.tall).map(x=>x.kind));
+    t.state.p.pose='sleep';t.draw();t.state.p.pose=null;t.state.p.walking=true;t.state.p.sprinting=true;t.state.p.swipe=.18;t.draw();
+    t.state.p.walking=false;t.state.p.sprinting=false;t.state.p.roar=7;t.draw();t.state.p.roar=0;
+    t.state.humans=[{x:t.state.p.x+90,y:t.state.p.y,angle:0,role:'Park Ranger',guard:true,enemy:'ranger',guardProfile:'ranger',hp:2,maxHp:2,color:'#456b57',skin:'#d8a675',step:1,hit:0,panic:0,stun:0,windupTimer:0,dead:false}];t.draw();
+    return {stable,replaceCalls,treeTypes:trees.size,floraTypes:flora.size};
+  })()`);
+  assert.equal(feedUX.stable, true, 'Kill-feed rows must remain stable between events.');
+  assert.equal(feedUX.replaceCalls, 0, 'Kill-feed rendering must not replace its children every HUD tick.');
+  assert.ok(feedUX.treeTypes >= 3, 'Tree silhouettes must vary across the generated park.');
+  assert.ok(feedUX.floraTypes >= 5, 'Regional vegetation must have distinct types.');
 
   const gameplay = await evaluate(v7Session.send, `(() => {
     const t=__BCR_TEST__, s=t.state;
@@ -376,7 +432,7 @@ try {
   for (const [name, value] of Object.entries(gameplay)) assert.equal(value, true, `Gameplay regression failed: ${name}`);
   assert.deepEqual(v7Session.exceptions, []);
   v7Session.socket.close();
-  console.log('V7 production tests: 53 unit tests plus browser checks for Biscuit theft/claims, Clover protection/pinning, Pack Assist, five guard profiles, human fleeing/group panic, vehicle attribution, projectiles, stealth ambush, Scavenger Aura, non-interrupting rare encounters and a complete hunt/return passed.');
+  console.log('V7 production tests: 54 unit tests plus browser checks for gameplay, CSS/toast visibility, skill-tree keyboard navigation, den medallions, parking-loop map rendering, regional art variety, stable event-driven kill feed and full hunt/return passed.');
 } finally {
   if (child.pid) {
     try {
