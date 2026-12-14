@@ -157,7 +157,9 @@ try {
     externalScripts: document.querySelectorAll('script[src]').length,
     externalStyles: document.querySelectorAll('link[href]').length,
     toastSecondaryDisplay: getComputedStyle(document.getElementById('toastSecondary')).display,
-    hasFieldGuideTokens: getComputedStyle(document.documentElement).getPropertyValue('--forest-800').trim() !== ''
+    hasFieldGuideTokens: getComputedStyle(document.documentElement).getPropertyValue('--forest-800').trim() !== '',
+    hasSoundToggle: !!document.getElementById('mute'),
+    hasMusicToggle: !!document.getElementById('musicToggle')
   })`);
   assert.equal(initial.mode, 'menu');
   assert.equal(initial.canvas, true);
@@ -169,6 +171,8 @@ try {
   assert.equal(initial.externalStyles, 0);
   assert.notEqual(initial.toastSecondaryDisplay, 'none', 'Secondary toast slot must remain renderable.');
   assert.equal(initial.hasFieldGuideTokens, true, 'Field-guide CSS tokens must load.');
+  assert.equal(initial.hasSoundToggle, true);
+  assert.equal(initial.hasMusicToggle, true);
 
   const started = await evaluate(v7Session.send, `document.getElementById('start').click(); ({
     mode: __BCR_TEST__.state.mode,
@@ -182,6 +186,29 @@ try {
   assert.equal(started.nearMama, true);
   const guide = await evaluate(v7Session.send, `({visible: !document.getElementById('fieldGuide').classList.contains('hidden'), hint:document.getElementById('fieldHint').textContent})`);
   assert.equal(guide.visible,true);assert.match(guide.hint,/Hold W/);
+
+  const audioUX = await evaluate(v7Session.send, `(() => {
+    const sound=document.getElementById('mute'), music=document.getElementById('musicToggle');
+    const initial=[sound.getAttribute('aria-pressed'),music.getAttribute('aria-pressed')];
+    sound.click();music.click();
+    const off=[sound.textContent.trim(),music.textContent.trim(),sound.getAttribute('aria-pressed'),music.getAttribute('aria-pressed'),localStorage.getItem('bcr-mute-v1'),localStorage.getItem('bcr-music-v1')];
+    sound.click();music.click();
+    return {initial,off,restored:[sound.textContent.trim(),music.textContent.trim()]};
+  })()`);
+  assert.deepEqual(audioUX.initial,['true','true']);
+  assert.deepEqual(audioUX.off,['Sound: OFF','Music: OFF','false','false','1','0']);
+  assert.deepEqual(audioUX.restored,['Sound: ON','Music: ON']);
+
+  const renderCulling = await evaluate(v7Session.send, `(() => {
+    const t=__BCR_TEST__,s=t.state,view=t.visibleRenderItems();
+    const left=s.cam.x-s.sw/2,right=s.cam.x+s.sw/2,top=s.cam.y-s.sh/2,bottom=s.cam.y+s.sh/2;
+    const grassExpected=s.grass.filter(g=>g.x+g.s*1.5>=left&&g.x-g.s*1.5<=right&&g.y+g.s*1.5>=top&&g.y-g.s*1.5<=bottom);
+    const treeExpected=s.trees.filter(o=>o.x+o.r>=left&&o.x-o.r<=right&&o.y+o.r>=top&&o.y-o.r<=bottom);
+    const terrainExpected=s.terrain.filter(o=>{const r=Math.max(o.rx,o.ry);return o.x+r>=left&&o.x-r<=right&&o.y+r>=top&&o.y-r<=bottom});
+    t.bear(t.mama);t.bear(s.p);
+    return {grassComplete:grassExpected.every(o=>view.grass.includes(o)),treesComplete:treeExpected.every(o=>view.trees.includes(o)),terrainComplete:terrainExpected.every(o=>view.terrain.includes(o)),grassReduced:view.grass.length<s.grass.length,treeReduced:view.trees.length<s.trees.length};
+  })()`);
+  for(const [name,value] of Object.entries(renderCulling))assert.equal(value,true,`Spatial render regression failed: ${name}`);
 
   const skills = await evaluate(v7Session.send, `__BCR_TEST__.openSkills(); ({
     mode: __BCR_TEST__.state.mode,
@@ -435,7 +462,7 @@ try {
   for (const [name, value] of Object.entries(gameplay)) assert.equal(value, true, `Gameplay regression failed: ${name}`);
   assert.deepEqual(v7Session.exceptions, []);
   v7Session.socket.close();
-  console.log('V7 production tests: 54 unit tests plus browser checks for gameplay, CSS/toast visibility, skill-tree keyboard navigation, den medallions, parking-loop map rendering, regional art variety, stable event-driven kill feed and full hunt/return passed.');
+  console.log('V9 production browser checks passed: V6 reference, hunt loop, audio controls, spatial culling, Mama/cub rendering, skill tree, map, den, notifications, and return-to-den.');
 } finally {
   if (child.pid) {
     try {
