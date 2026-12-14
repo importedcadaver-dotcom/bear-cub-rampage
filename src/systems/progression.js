@@ -4,6 +4,68 @@ export const quotaFor = wave => Math.min(32, 8 + Math.floor((Math.max(1, wave) -
 export const initialSpawnCount = wave => Math.max(1, wave) <= 1 ? 9 : Math.min(17, 8 + Math.max(1, wave) * 2);
 export const guardSpawnChance = wave => Math.max(0, Math.min(.36, .10 + Math.max(1, wave) * .035));
 export const xpRequired = level => 85 + (Math.max(1, level) - 1) * 45;
+
+import { REGION_ORDER, REGION_NAMES } from '../world/parkData.js';
+
+/**
+ * Conservative ten-wave planning projection, not a promise of player outcomes.
+ * Assumes Bramble earns one third of litter defeats, eats twice per wave,
+ * receives no rare/optional-task rewards, and spends tokens on region permits first.
+ */
+export function projectTenWaveProgression(waves = 10) {
+  const unlocked = new Set([0, 1, 4, 5, 8]);
+  const permits = [
+    { id: 'cedar', zone: 2, cost: 5 },
+    { id: 'lookout', zone: 3, cost: 6 },
+    { id: 'visitor', zone: 6, cost: 8 },
+    { id: 'salmon', zone: 7, cost: 8 }
+  ];
+  const visited = new Set();
+  const rows = [];
+  let permitIndex = 0, tokens = 0, xp = 0, level = 1, skillPoints = 0;
+  for (let wave = 1; wave <= Math.max(1, Math.min(100, Math.floor(waves))); wave++) {
+    const quota = quotaFor(wave);
+    const initial = initialSpawnCount(wave);
+    const openingPopulation = initial + (wave > 1 ? 5 : 0);
+    const chance = wave > 1 ? guardSpawnChance(wave) : 0;
+    const expectedGuards = Math.round(openingPopulation * chance);
+    const playerDefeats = Math.ceil(quota / 3);
+    const playerGuardDefeats = Math.min(playerDefeats, Math.round(playerDefeats * chance));
+    const availableRegions = REGION_ORDER.filter(zone => unlocked.has(zone));
+    const activeRegion = availableRegions[Math.min(availableRegions.length - 1, Math.floor((wave - 1) / 2))] ?? 1;
+    const regionXP = visited.has(activeRegion) ? 0 : XP_REWARDS.region;
+    visited.add(activeRegion);
+    const meals = 2;
+    const waveXP = (playerDefeats - playerGuardDefeats) * XP_REWARDS.ordinary
+      + playerGuardDefeats * XP_REWARDS.guard
+      + meals * XP_REWARDS.meal + regionXP;
+    xp += waveXP;
+    let gainedPoints = 0;
+    while (xp >= xpRequired(level)) {
+      xp -= xpRequired(level);
+      level++;
+      skillPoints++;
+      gainedPoints++;
+    }
+    tokens += 2; // Conservative second-place/no-optional-task return reward.
+    let permitBought = null;
+    const nextPermit = permits[permitIndex];
+    if (nextPermit && tokens >= nextPermit.cost) {
+      tokens -= nextPermit.cost;
+      unlocked.add(nextPermit.zone);
+      permitBought = nextPermit.id;
+      permitIndex++;
+    }
+    rows.push({
+      wave, quota, initialSpawnCount: initial, openingPopulation,
+      guardChance: chance, expectedGuards,
+      activeRegion: REGION_NAMES[activeRegion], newRegion: regionXP > 0,
+      playerXP: waveXP, level, xpIntoLevel: xp, skillPoints,
+      pointsEarned: gainedPoints, tokens, permitBought
+    });
+  }
+  return rows;
+}
 export const DEN_ITEMS = [
   { id: 'bed', n: 'Fern bed', cost: 3, desc: 'Restore 20 extra HP after completing a hunt', icon: 'bed' },
   { id: 'honey', n: 'Honey shelf', cost: 5, desc: 'Start every new run with 100% fullness', icon: 'meal' },
